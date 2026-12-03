@@ -20,9 +20,33 @@ StudyMate giúp sinh viên tổ chức tài liệu theo môn học và ôn tập
 
 ## Giao diện và bản ghi demo
 
-![Giao diện StudyMate trong bản ghi demo](docs/demo/video/studymate-demo-preview.jpg)
+Bốn clip ngắn dưới đây **phát trực tiếp trên GitHub** và không có tiếng. Mỗi clip tập trung vào một phần của hành trình học tập.
 
-Bản ghi màn hình không tiếng, dài **7 phút 51 giây**, nằm tại `docs/demo/video/studymate-full-demo-silent.mp4`. Ảnh trên là ảnh xem trước; tệp MP4 trong kho mã được mở riêng và hiện chưa phát trực tiếp trong README.
+### Quản lý môn học
+
+Tạo môn học và xem danh sách môn đã có.
+
+https://github.com/user-attachments/assets/aeae7ebe-9adf-4500-857d-58e5d17b2fbd
+
+### Tài liệu môn học
+
+Tải DOCX, theo dõi xử lý và xem nội dung tài liệu.
+
+https://github.com/user-attachments/assets/e3738e11-27d6-4e38-8327-bebbcc9b376a
+
+### Phiên học và hỏi đáp có nguồn
+
+Đặt câu hỏi từ tài liệu và xem câu trả lời cùng đoạn nguồn liên quan.
+
+https://github.com/user-attachments/assets/011746f8-df74-4142-a7e3-dea147cb7a61
+
+### Luyện tập với Quiz
+
+Tạo câu hỏi thủ công từ tài liệu, làm bài và xem phản hồi.
+
+https://github.com/user-attachments/assets/90999828-22c1-4570-a64f-8d35ee2019aa
+
+Bản ghi đầy đủ không tiếng, dài **7 phút 51 giây**, được lưu tại [`docs/demo/video/studymate-full-demo-silent.mp4`](docs/demo/video/studymate-full-demo-silent.mp4) để xem riêng. Các clip trên là những đoạn trích từ bản ghi này.
 
 Video đi theo một hành trình sử dụng: xem tổng quan và mục tiêu; tạo, sửa môn học; tải và xem trước DOCX; hỏi đáp trong phiên học với nguồn trích dẫn; tạo và làm Quiz thủ công; xem lịch sử; cập nhật hồ sơ và thao tác với tài khoản. Mười môn học xuất hiện ở đầu video là **dữ liệu mẫu trên máy**, không phải học liệu chính thức. Bản quay dùng cấu hình mặc định không có khóa AI nên không trình diễn tạo Quiz tự động.
 
