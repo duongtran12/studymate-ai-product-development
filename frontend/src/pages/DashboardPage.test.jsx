@@ -26,10 +26,10 @@ const course = {
   description: "Test automation",
 };
 
-function renderDashboard() {
+function renderDashboard(path = "/") {
   return render(
-    <MemoryRouter>
-      <DashboardPage />
+    <MemoryRouter initialEntries={[path]}>
+      <DashboardPage mode={path === "/courses" ? "courses" : "overview"} />
     </MemoryRouter>,
   );
 }
@@ -51,7 +51,7 @@ afterEach(() => {
 
 describe("Dashboard course UI", () => {
   it("loads and displays courses returned by the API", async () => {
-    renderDashboard();
+    renderDashboard("/courses");
 
     expect(screen.getByRole("status").textContent).toContain("Đang tải danh sách môn học");
     expect(await screen.findByRole("heading", { name: course.name })).toBeTruthy();
@@ -63,7 +63,7 @@ describe("Dashboard course UI", () => {
     getCourses.mockResolvedValue([]);
     const created = { id: 8, name: "Cơ sở dữ liệu", code: "DB101", description: "SQL cơ bản" };
     createCourse.mockResolvedValue(created);
-    renderDashboard();
+    renderDashboard("/courses");
 
     await screen.findByText("Bạn chưa có môn học");
     fireEvent.click(screen.getByRole("button", { name: "+ Tạo môn học" }));
@@ -84,7 +84,7 @@ describe("Dashboard course UI", () => {
   it("edits an existing course and refreshes the card", async () => {
     const updated = { ...course, name: "Quality Engineering", code: "QE401", description: "Updated" };
     updateCourse.mockResolvedValue(updated);
-    renderDashboard();
+    renderDashboard("/courses");
 
     await screen.findByRole("heading", { name: course.name });
     fireEvent.click(screen.getByRole("button", { name: "Sửa" }));
@@ -105,7 +105,7 @@ describe("Dashboard course UI", () => {
   it("deletes a course only after confirmation", async () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     deleteCourse.mockResolvedValue(null);
-    renderDashboard();
+    renderDashboard("/courses");
 
     await screen.findByRole("heading", { name: course.name });
     fireEvent.click(screen.getByRole("button", { name: "Xóa" }));
@@ -113,6 +113,14 @@ describe("Dashboard course UI", () => {
     await waitFor(() => expect(deleteCourse).toHaveBeenCalledWith(course.id));
     expect(screen.queryByRole("heading", { name: course.name })).toBeNull();
     expect(screen.getByRole("status").textContent).toContain("Đã xóa môn học");
+  });
+
+  it("keeps overview focused on progress and course management on its own page", async () => {
+    renderDashboard();
+    expect(await screen.findByRole("heading", { name: "Hôm nay học gì?" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Xem môn học" }).getAttribute("href")).toBe("/courses");
+    expect(screen.queryByRole("button", { name: "+ Tạo môn học" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: course.name })).toBeNull();
   });
 
   it("shows per-quiz performance and flags a weak quiz for review", async () => {
@@ -151,7 +159,7 @@ describe("Dashboard course UI", () => {
     saveCourseLearningGoal.mockResolvedValue({ courseId: 7, configured: true, targetAttemptCount: 4, targetAverageScore: 85 });
     renderDashboard();
 
-    await screen.findByRole("heading", { name: course.name });
+    await screen.findByRole("heading", { name: "Mục tiêu học tập" });
     fireEvent.change(screen.getByLabelText("Số lượt Quiz mục tiêu"), { target: { value: "4" } });
     fireEvent.change(screen.getByLabelText("Điểm trung bình mục tiêu (%)"), { target: { value: "85" } });
     fireEvent.click(screen.getByRole("button", { name: "Lưu mục tiêu" }));

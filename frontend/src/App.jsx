@@ -16,8 +16,8 @@ export default function App() {
         <Route path="/login" element={<AuthPage mode="login" />} />
         <Route path="/register" element={<AuthPage mode="register" />} />
         <Route element={<AppLayout />}>
-          <Route index element={<DashboardPage />} />
-          <Route path="courses" element={<DashboardPage />} />
+        <Route index element={<DashboardPage mode="overview" />} />
+        <Route path="courses" element={<DashboardPage mode="courses" />} />
           <Route path="courses/:courseId" element={<CourseOverviewPage />} />
           <Route path="documents" element={<DocumentLibraryPage />} />
           <Route path="study-sessions" element={<StudySessionPage />} />

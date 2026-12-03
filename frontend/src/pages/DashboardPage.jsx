@@ -93,7 +93,8 @@ async function getStudyActivity(signal, courses) {
   };
 }
 
-export default function DashboardPage() {
+export default function DashboardPage({ mode = "overview" }) {
+  const isCoursesPage = mode === "courses";
   const {
     data: courses,
     setData: setCourses,
@@ -125,9 +126,10 @@ export default function DashboardPage() {
   }, [cancelCourses, loadCourses]);
 
   useEffect(() => {
+    if (isCoursesPage) return undefined;
     loadActivity();
     return cancelActivity;
-  }, [cancelActivity, loadActivity]);
+  }, [cancelActivity, isCoursesPage, loadActivity]);
 
   useEffect(() => {
     if (activityCourseId && !courses.some((course) => String(course.id) === activityCourseId)) {
@@ -236,16 +238,16 @@ export default function DashboardPage() {
     <section className="page-section" aria-labelledby="dashboard-title">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">Tổng quan học tập</p>
-          <h1 id="dashboard-title">Không gian học tập</h1>
-          <p className="page-intro">Chọn một môn học để mở tài liệu và tiếp tục học.</p>
+          <p className="eyebrow">{isCoursesPage ? "Thư viện môn học" : "Tổng quan học tập"}</p>
+          <h1 id="dashboard-title">{isCoursesPage ? "Môn học của bạn" : "Hôm nay học gì?"}</h1>
+          <p className="page-intro">{isCoursesPage ? "Tạo và quản lý môn học, rồi mở tài liệu để bắt đầu ôn tập." : "Xem tiến độ, tiếp tục phần đang học và chọn việc nên làm tiếp."}</p>
         </div>
-        <button className="primary-button" disabled={loading || submitting || deletingId !== null} onClick={() => { setShowForm((current) => !current); setMutationError(""); setNotice(""); }} type="button">
+        {isCoursesPage ? <button className="primary-button" disabled={loading || submitting || deletingId !== null} onClick={() => { setShowForm((current) => !current); setMutationError(""); setNotice(""); }} type="button">
           {showForm ? "Đóng" : "+ Tạo môn học"}
-        </button>
+        </button> : <Link className="primary-action" to="/courses">Xem môn học</Link>}
       </div>
 
-      {showForm && (
+      {isCoursesPage && showForm && (
         <CourseEditor
           idPrefix="new-course"
           className="course-create-form"
@@ -261,8 +263,9 @@ export default function DashboardPage() {
       {mutationError && <div className="request-message request-error" role="alert"><span>{mutationError}</span></div>}
       {loadError && courses.length > 0 && <div className="request-message request-error" role="alert"><span>{loadError}</span><button className="text-button" onClick={retryCourses} type="button">Tải lại</button></div>}
       {notice && <p className="request-message request-success" role="status">{notice}</p>}
+      {!isCoursesPage && !loading && courses.length === 0 && <EmptyState title="Bắt đầu với một môn học" description="Tạo môn học đầu tiên, sau đó tải tài liệu để StudyMate theo dõi tiến độ học tập." action={<Link className="primary-action" to="/courses">Tạo môn học</Link>} />}
 
-      <section className="dashboard-activity" aria-labelledby="activity-title">
+      {!isCoursesPage && <section className="dashboard-activity" aria-labelledby="activity-title">
         <div className="activity-heading"><div><p className="eyebrow">Tiến độ</p><h2 id="activity-title">Hoạt động học tập</h2></div>{courses.length > 1 && <label className="activity-filter"><span>Phạm vi</span><select value={activityCourseId} onChange={(event) => setActivityCourseId(event.target.value)}><option value="">Tất cả môn học</option>{courses.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}</select></label>}</div>
         {activityError ? <p className="activity-message">Không thể tải tổng quan hoạt động lúc này.</p> : loadingActivity ? <p className="activity-message">Đang tổng hợp tiến độ…</p> : <><div className="course-overview-stats">
           <article><strong>{activity.readyDocuments}</strong><span>Tài liệu sẵn sàng</span></article>
@@ -271,20 +274,20 @@ export default function DashboardPage() {
         </div>
         <div className="recent-attempts"><h3>Kết quả Quiz gần nhất</h3>{activity.recentAttempts.length === 0 ? <p>Chưa có lần làm Quiz nào.</p> : <ol>{activity.recentAttempts.map((attempt) => <li key={attempt.id}><strong>{attempt.score}%</strong><span>{new Date(attempt.submittedAt).toLocaleString("vi-VN")}</span></li>)}</ol>}</div>
         <div className="quiz-performance"><div><h3>Tiến độ theo bộ Quiz</h3><p>Ưu tiên ôn lại những bộ có điểm trung bình dưới 70%.</p></div>{activity.quizPerformance.length === 0 ? <p className="activity-message">Hoàn thành một Quiz để xem điểm trung bình và điểm cao nhất.</p> : <ul>{activity.quizPerformance.map((quiz) => <li key={quiz.id}><div><strong>{quiz.title}</strong><span>{quiz.attemptCount} lần làm · Cao nhất {quiz.bestScore}%</span></div>{quiz.needsReview ? <Link className="review-needed review-link" to={`/quizzes?course=${quiz.courseId}&quiz=${quiz.id}`}>Ôn lại · TB {quiz.averageScore}%</Link> : <b className="review-ready">Ổn định · TB {quiz.averageScore}%</b>}</li>)}</ul>}</div></>}
-      </section>
+      </section>}
 
-      {!loadingActivity && !activityError && activity.suggestions.length > 0 && <section className="learning-suggestions" aria-labelledby="suggestions-title"><div><p className="eyebrow">Nên làm tiếp</p><h2 id="suggestions-title">Gợi ý học tập</h2></div><div className="suggestion-list">{activity.suggestions.map((suggestion) => <article key={suggestion.id}><div><h3>{suggestion.title}</h3><p>{suggestion.description}</p></div><Link className="secondary-action" to={suggestion.to}>{suggestion.action}</Link></article>)}</div></section>}
+      {!isCoursesPage && !loadingActivity && !activityError && activity.suggestions.length > 0 && <section className="learning-suggestions" aria-labelledby="suggestions-title"><div><p className="eyebrow">Nên làm tiếp</p><h2 id="suggestions-title">Gợi ý học tập</h2></div><div className="suggestion-list">{activity.suggestions.map((suggestion) => <article key={suggestion.id}><div><h3>{suggestion.title}</h3><p>{suggestion.description}</p></div><Link className="secondary-action" to={suggestion.to}>{suggestion.action}</Link></article>)}</div></section>}
 
-      {!loadingActivity && !activityError && activity.activityTimeline.length > 0 && <section className="activity-timeline" aria-labelledby="timeline-title"><div><p className="eyebrow">Nhật ký</p><h2 id="timeline-title">Lịch sử hoạt động</h2></div><ol>{activity.activityTimeline.map((event) => <li key={event.id}><span className={`timeline-dot timeline-${event.type === "Kết quả" ? "result" : event.type === "Quiz" ? "quiz" : "document"}`}>{event.type}</span><div><Link to={event.to}>{event.title}</Link><p>{event.courseName} · {new Date(event.happenedAt).toLocaleString("vi-VN")}</p></div></li>)}</ol></section>}
+      {!isCoursesPage && !loadingActivity && !activityError && activity.activityTimeline.length > 0 && <section className="activity-timeline" aria-labelledby="timeline-title"><div><p className="eyebrow">Nhật ký</p><h2 id="timeline-title">Lịch sử hoạt động</h2></div><ol>{activity.activityTimeline.map((event) => <li key={event.id}><span className={`timeline-dot timeline-${event.type === "Kết quả" ? "result" : event.type === "Quiz" ? "quiz" : "document"}`}>{event.type}</span><div><Link to={event.to}>{event.title}</Link><p>{event.courseName} · {new Date(event.happenedAt).toLocaleString("vi-VN")}</p></div></li>)}</ol></section>}
 
-      <section className="learning-goals" aria-labelledby="goals-title">
+      {!isCoursesPage && <section className="learning-goals" aria-labelledby="goals-title">
         <div><p className="eyebrow">Kế hoạch</p><h2 id="goals-title">Mục tiêu học tập</h2><p className="page-intro">Thiết lập mục tiêu cho từng môn để theo dõi thói quen làm Quiz và chất lượng ôn tập.</p></div>
         {courses.length > 0 && <form className="goal-form" onSubmit={saveGoal}><label><span>Môn học</span><select value={goalDraft.courseId} onChange={(event) => chooseGoalCourse(event.target.value)}>{courses.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}</select></label><label><span>Số lượt Quiz mục tiêu</span><input min="1" max="100" type="number" value={goalDraft.targetAttemptCount} onChange={(event) => setGoalDraft((current) => ({ ...current, targetAttemptCount: event.target.value }))} /></label><label><span>Điểm trung bình mục tiêu (%)</span><input min="1" max="100" type="number" value={goalDraft.targetAverageScore} onChange={(event) => setGoalDraft((current) => ({ ...current, targetAverageScore: event.target.value }))} /></label><button className="secondary-button" disabled={savingGoal} type="submit">{savingGoal ? "Đang lưu…" : "Lưu mục tiêu"}</button></form>}
         {activity.learningGoals.length > 0 && <div className="goal-list">{activity.learningGoals.map((goal) => <article key={goal.courseId}><div><strong>{goal.courseName}</strong><span>{goal.attemptCount}/{goal.targetAttemptCount} lượt Quiz · Điểm TB {goal.averageScore}%/{goal.targetAverageScore}%</span></div><b className={goal.attemptCount >= goal.targetAttemptCount && goal.averageScore >= goal.targetAverageScore ? "goal-complete" : "goal-progress"}>{goal.attemptCount >= goal.targetAttemptCount && goal.averageScore >= goal.targetAverageScore ? "Đã đạt mục tiêu" : "Đang thực hiện"}</b></article>)}</div>}
-      </section>
+      </section>}
 
-      <section className="course-area" aria-labelledby="courses-title">
-        <h2 id="courses-title">Môn học của bạn</h2>
+      {isCoursesPage && <section className="course-area" aria-labelledby="courses-title">
+        <h2 id="courses-title">Danh sách môn học</h2>
         {loading ? (
           <LoadingState message="Đang tải danh sách môn học…" />
         ) : loadError && courses.length === 0 ? (
@@ -323,7 +326,7 @@ export default function DashboardPage() {
             ))}
           </div>
         )}
-      </section>
+      </section>}
     </section>
   );
 }
