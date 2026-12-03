@@ -18,37 +18,27 @@ StudyMate giúp sinh viên tổ chức tài liệu theo môn học và ôn tập
 
 Ứng dụng cũng hỗ trợ đăng ký, đăng nhập, đăng xuất, cập nhật tên hiển thị và đổi mật khẩu.
 
-## Giao diện và bản ghi demo
+## Xem StudyMate hoạt động
 
-Bốn clip ngắn dưới đây **phát trực tiếp trên GitHub** và không có tiếng. Mỗi clip tập trung vào một phần của hành trình học tập.
+Một buổi học trên StudyMate bắt đầu từ việc tạo môn và đưa tài liệu vào thư viện. Từ đó, bạn có thể đặt câu hỏi theo nội dung đã tải lên và làm Quiz để tự kiểm tra kiến thức. Những đoạn quay dưới đây giới thiệu các thao tác chính.
 
-### Quản lý môn học
-
-Tạo môn học và xem danh sách môn đã có.
+### Bắt đầu với môn học
 
 https://github.com/user-attachments/assets/aeae7ebe-9adf-4500-857d-58e5d17b2fbd
 
-### Tài liệu môn học
-
-Tải DOCX, theo dõi xử lý và xem nội dung tài liệu.
+### Đưa tài liệu vào thư viện
 
 https://github.com/user-attachments/assets/e3738e11-27d6-4e38-8327-bebbcc9b376a
 
-### Phiên học và hỏi đáp có nguồn
-
-Đặt câu hỏi từ tài liệu và xem câu trả lời cùng đoạn nguồn liên quan.
+### Hỏi đáp theo tài liệu
 
 https://github.com/user-attachments/assets/011746f8-df74-4142-a7e3-dea147cb7a61
 
-### Luyện tập với Quiz
-
-Tạo câu hỏi thủ công từ tài liệu, làm bài và xem phản hồi.
+### Ôn tập bằng Quiz
 
 https://github.com/user-attachments/assets/90999828-22c1-4570-a64f-8d35ee2019aa
 
-Bản ghi đầy đủ không tiếng, dài **7 phút 51 giây**, được lưu tại [`docs/demo/video/studymate-full-demo-silent.mp4`](docs/demo/video/studymate-full-demo-silent.mp4) để xem riêng. Các clip trên là những đoạn trích từ bản ghi này.
-
-Video đi theo một hành trình sử dụng: xem tổng quan và mục tiêu; tạo, sửa môn học; tải và xem trước DOCX; hỏi đáp trong phiên học với nguồn trích dẫn; tạo và làm Quiz thủ công; xem lịch sử; cập nhật hồ sơ và thao tác với tài khoản. Mười môn học xuất hiện ở đầu video là **dữ liệu mẫu trên máy**, không phải học liệu chính thức. Bản quay dùng cấu hình mặc định không có khóa AI nên không trình diễn tạo Quiz tự động.
+Nếu muốn theo dõi toàn bộ hành trình, bản quay đầy đủ nằm trong [thư mục demo](docs/demo/video/). Video còn giới thiệu trang tổng quan, mục tiêu học tập, hồ sơ và tài khoản. Mười môn học xuất hiện trong video là dữ liệu mẫu phục vụ trình diễn. Tính năng tạo Quiz tự động cần cấu hình dịch vụ AI nên chưa xuất hiện trong bản demo này.
 
 ## Công nghệ và cách các phần kết nối
 
