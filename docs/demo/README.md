@@ -11,3 +11,13 @@ The DOCX is committed and ready to upload. To regenerate it after changing its s
 ```powershell
 python .\scripts\create_demo_document.py
 ```
+
+## Populate a ten-course local demo library
+
+With PostgreSQL and the backend running in the default `dev` profile, install `python-docx` in your Python environment and run this from the repository root:
+
+```powershell
+python .\scripts\seed_demo_library.py
+```
+
+The script uses the local Demo Student account (`X-User-Id: 1`). It creates missing courses, generates a short DOCX per course, uploads it through the application, and adds a source-linked Quiz and a study session with one answered question. Existing entries with the same course code, document filename, Quiz title or session title are skipped. Generated source files are kept under `data/demo-library/` and application uploads under `data/uploads/`; neither directory is committed. This is demo content, not a set of official course materials.

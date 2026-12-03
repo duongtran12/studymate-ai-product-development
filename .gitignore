@@ -40,3 +40,5 @@ frontend/dist/
 
 ### Local document uploads ###
 data/uploads/
+data/demo-library/
+__pycache__/
