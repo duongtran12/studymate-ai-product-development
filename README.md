@@ -2,54 +2,79 @@
 
 [![StudyMate CI](https://github.com/duongtran12/studymate-ai-product-development/actions/workflows/ci.yml/badge.svg)](https://github.com/duongtran12/studymate-ai-product-development/actions/workflows/ci.yml)
 
-StudyMate giúp sinh viên tổ chức môn học, tải tài liệu PDF/DOCX, hỏi đáp dựa trên nội dung đã trích xuất, tạo Quiz và theo dõi tiến độ học tập.
+StudyMate giúp sinh viên quản lý môn học và biến tài liệu PDF/DOCX thành một quy trình ôn tập: tải tài liệu, đọc nội dung được trích xuất, hỏi đáp kèm nguồn, làm Quiz và theo dõi tiến độ. Ứng dụng gồm backend Spring Boot, giao diện React và cơ sở dữ liệu PostgreSQL.
 
-## Chức năng chính
+## Video demo
 
-- Đăng ký, đăng nhập, chỉnh sửa hồ sơ và đổi mật khẩu an toàn.
-- Quản lý môn học, thư viện tài liệu PDF/DOCX và xem trước nội dung trích xuất.
-- Phiên học hỏi đáp có căn cứ và nguồn trích dẫn từ tài liệu đã chọn.
-- Tạo Quiz thủ công hoặc từ tài liệu, làm bài và xem phản hồi đúng/sai chi tiết.
-- Dashboard có thống kê Quiz, mục tiêu học tập, đề xuất việc cần làm và lịch sử hoạt động.
+[![Xem video demo StudyMate](docs/demo/video/studymate-demo-preview.jpg)](docs/demo/video/studymate-full-demo-silent.mp4)
+
+**[Mở video demo đầy đủ (MP4, 7 phút 51 giây, không có tiếng)](docs/demo/video/studymate-full-demo-silent.mp4)**
+
+Video đi theo một hành trình sử dụng thực tế: xem dashboard và mục tiêu học tập; tạo, sửa môn học; tải và xem trước tài liệu DOCX; mở phiên học, hỏi có nguồn trích dẫn và thử câu hỏi ngoài phạm vi tài liệu; tạo Quiz thủ công từ tài liệu, làm sai rồi làm lại để xem phản hồi và lịch sử; cập nhật hồ sơ; đăng ký, đăng xuất, đăng nhập và đổi mật khẩu. Dữ liệu 10 môn học trong phần đầu là dữ liệu mẫu cục bộ, không phải học liệu chính thức.
+
+> Tính năng tạo Quiz tự động cần cấu hình dịch vụ AI và khóa API. Bản demo chạy với cấu hình mặc định không có khóa AI, nên giao diện hiển thị trạng thái chưa bật và dùng đường tạo Quiz thủ công. Phần hỏi đáp có căn cứ từ tài liệu vẫn được minh họa trong video.
+
+## Chức năng
+
+- **Tài khoản:** đăng ký, đăng nhập, đăng xuất, sửa tên hiển thị và đổi mật khẩu.
+- **Môn học:** tạo, sửa, mở chi tiết và quản lý môn học.
+- **Tài liệu:** tải PDF/DOCX, theo dõi xử lý, lọc và xem nội dung đã trích xuất.
+- **Phiên học:** chọn tài liệu, đặt câu hỏi, xem câu trả lời có trích dẫn và lịch sử trao đổi. Khi tài liệu không đủ căn cứ, ứng dụng báo thiếu thông tin.
+- **Quiz:** tạo thủ công hoặc tạo từ tài liệu khi AI được cấu hình; làm bài, xem giải thích đáp án, làm lại và theo dõi kết quả.
+- **Tổng quan:** thống kê hoạt động, tiến độ Quiz, mục tiêu học tập và gợi ý việc nên làm tiếp.
 
 ## Công nghệ
 
-- Backend: Spring Boot, Spring Data JDBC, Flyway, PostgreSQL.
+- Backend: Java 21, Spring Boot, Spring Data JDBC, Flyway.
+- Database: PostgreSQL 17, Docker Compose cho môi trường phát triển.
 - Frontend: React, Vite.
-- Quality: JUnit, Vitest, ESLint, GitHub Actions.
+- Kiểm tra chất lượng: JUnit, Vitest, ESLint và GitHub Actions.
 
-## Chạy nhanh
+## Chạy trên máy cá nhân
 
-Yêu cầu Java 21, Node.js 20+ và pnpm.
+Cần cài **Java 21**, **Docker Desktop**, **Node.js 20+** và **pnpm**. Nếu PowerShell báo không tìm thấy `pnpm`, chạy `npm install -g pnpm` rồi mở terminal mới. Mở terminal ở thư mục gốc dự án.
 
-```powershell
-Copy-Item .env.example .env
-docker compose up -d postgres
-.\mvnw.cmd spring-boot:run
-```
+1. Tạo file cấu hình:
 
-Ở cửa sổ khác:
+   ```powershell
+   Copy-Item .env.example .env
+   ```
 
-```powershell
-pnpm --dir frontend install
-pnpm --dir frontend dev
-```
+   Mở `.env`, sửa `POSTGRES_PASSWORD` và `SPRING_DATASOURCE_PASSWORD` thành **cùng một mật khẩu riêng trên máy bạn**. Sau đó khởi động PostgreSQL:
 
-Mở ứng dụng tại `http://localhost:5173`. Hướng dẫn chi tiết nằm trong [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+   ```powershell
+   docker compose up -d postgres
+   docker compose ps
+   ```
 
-## Kiểm tra chất lượng
+2. Mở terminal thứ nhất để chạy backend. Giá trị biến môi trường phải trùng với mật khẩu vừa đặt trong `.env`:
 
-Chạy trước khi tạo Pull Request:
+   ```powershell
+   $env:SPRING_DATASOURCE_PASSWORD = '<mật khẩu trong .env>'
+   .\mvnw.cmd spring-boot:run
+   ```
+
+3. Mở terminal thứ hai để chạy frontend:
+
+   ```powershell
+   pnpm --dir frontend install
+   pnpm --dir frontend dev
+   ```
+
+4. Mở địa chỉ Vite in trên terminal, thông thường là `http://localhost:5173`. Nếu cổng này đang được dùng, Vite có thể chuyển sang cổng khác, chẳng hạn `5174`.
+
+Muốn có thư viện **10 môn học mẫu** như đầu video, chạy thêm `python .\scripts\seed_demo_library.py` sau khi backend đã khởi động. Script cần gói Python `python-docx` và chỉ tạo dữ liệu mẫu còn thiếu cho tài khoản Demo Student trong môi trường `dev`. Xem [hướng dẫn dữ liệu demo](docs/demo/README.md) và [hướng dẫn phát triển](docs/DEVELOPMENT.md) để biết thêm chi tiết.
+
+## Kiểm tra trước khi đẩy code
 
 ```powershell
 .\scripts\verify.ps1 -FrontendRunner pnpm
 ```
 
-GitHub Actions tự chạy cho mọi lần push và Pull Request. Trước khi merge, nhóm cần bảo đảm:
+Lệnh này chạy kiểm thử backend, kiểm thử frontend, ESLint và bản build. GitHub Actions chạy lại các bước kiểm tra cho mỗi lần push và Pull Request. Xem [trạng thái CI](https://github.com/duongtran12/studymate-ai-product-development/actions).
 
-1. Hai job **Backend tests** và **Frontend quality** đều xanh.
-2. Pull Request không có xung đột và đã được xem lại.
-3. Không có `.env`, secret, `node_modules` hoặc thư mục build trong thay đổi.
-4. Nội dung thay đổi được mô tả ngắn, kèm cách kiểm tra nếu có hành vi mới.
+## Tài liệu dự án
 
-Xem lịch sử chạy CI tại [GitHub Actions](https://github.com/duongtran12/studymate-ai-product-development/actions).
+- [Cách chuẩn bị demo và tài liệu mẫu](docs/demo/README.md)
+- [Kịch bản thuyết trình](docs/demo/DEMO_SCRIPT.md)
+- [Hướng dẫn môi trường phát triển](docs/DEVELOPMENT.md)
