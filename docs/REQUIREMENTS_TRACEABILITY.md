@@ -18,7 +18,7 @@ A requirement is complete only when implementation, automated verification and a
 ### FR-02 — Course document management
 
 - User stories: US-03, US-04.
-- Implementation: Course CRUD; PDF/DOCX upload, validation, extraction, status, preview, reprocessing, filtering and deletion; document chunks are persisted for retrieval. Document and course deletion queue local file cleanup in the same database transaction and retry filesystem failures after commit.
+- Implementation: Course CRUD; PDF/DOCX upload, validation, extraction, status, preview, reprocessing, filtering and deletion; document chunks are persisted for retrieval. Document and course deletion queue local file cleanup in the same database transaction and retry filesystem failures after commit. Upload rollback and interrupted file copies also remove newly written files, with a retry record when rollback cleanup fails.
 - Verification: document API and service tests cover supported files, validation, extraction, ownership and deletion. The core journey uploads and ingests a DOCX. API regression checks confirm that failed reprocessing clears old chunks and that preview hides chunks from legacy `FAILED` records.
 - Status: **Complete**.
 
