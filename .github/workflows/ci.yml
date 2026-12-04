@@ -55,8 +55,8 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Run migration smoke test on PostgreSQL
-        run: bash ./mvnw --batch-mode --no-transfer-progress -Dtest=PostgresMigrationSmokeIT test
+      - name: Run migration and learning journey on PostgreSQL
+        run: bash ./mvnw --batch-mode --no-transfer-progress -Dtest=PostgresMigrationSmokeIT,PostgresCoreLearningJourneyIT test
 
   frontend:
     name: Frontend quality
