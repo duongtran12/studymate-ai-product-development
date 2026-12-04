@@ -124,4 +124,17 @@ describe("QuizPage regression states", () => {
     expect(saved.questions[0].explanation).toContain("Trích tài liệu #8: “Unit test kiểm tra một thành phần riêng lẻ.”");
     expect(saved.questions[0].sourceQuote).toBeUndefined();
   });
+
+  it("blocks saving when an edited AI answer is absent from its source quote", async () => {
+    getDocuments.mockResolvedValue([{ id: 8, fileName: "notes.pdf", processingStatus: "READY" }]);
+    getAiStatus.mockResolvedValue({ ready: true, message: "AI sẵn sàng" });
+    generateQuiz.mockResolvedValue({ title: "Ôn tập tự động", documentIds: [8], questions: [{ questionText: "Kiểm thử gì?", options: ["Unit test", "Integration", "System", "UI"], answerText: "Unit test", explanation: "Giải thích", sourceDocumentId: 8, sourceQuote: "Unit test kiểm tra một thành phần riêng lẻ." }] });
+    renderQuiz(<QuizPage />);
+    fireEvent.click(await screen.findByRole("checkbox", { name: "notes.pdf" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tạo quiz từ tài liệu" }));
+    fireEvent.change(await screen.findByLabelText("Đáp án đúng"), { target: { value: "Integration" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lưu Quiz" }));
+    expect(await screen.findByText(/Đáp án đã sửa không còn khớp/)).toBeTruthy();
+    expect(createQuiz).not.toHaveBeenCalled();
+  });
 });

@@ -11,7 +11,7 @@ Updated: 2026-12-04. This checklist describes the current application. Chapter 7
 - `python -m py_compile scripts/seed_demo_library.py` and `git diff --check` passed.
 - GitHub Actions run [47265807608](https://github.com/duongtran12/studymate-ai-product-development/actions/runs/47265807608) passed all three jobs after commit `a4e0900`: Backend tests, Frontend quality and a Spring Boot/Flyway smoke test on PostgreSQL 17.
 - A later local backend run passed 75 tests after the default retrieval guard and twelve-case source-selection check. The fixture and its limits are in `docs/evaluation/GROUNDING_BASELINE.md`.
-- After the Quiz update, the full local suite passed 79 backend tests and 55 frontend tests; frontend lint and production build passed. The new AI draft tests use a simulated provider response, not a live API key.
+- After the Quiz update, the full local suite passed 79 backend tests and 56 frontend tests; frontend lint and production build passed. The new AI draft tests use a simulated provider response, not a live API key.
 
 These automated checks prove that migrations and the Spring context work on PostgreSQL 17 in CI; they do not prove the complete browser journey. Docker Desktop did not start during this local verification, so the manual rows below are deliberately unmarked.
 

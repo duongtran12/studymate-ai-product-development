@@ -12,10 +12,11 @@ The revised prompt requests `sourceDocumentId` and `sourceQuote` for each genera
 
 - Reject the generated batch if a quote is missing, too short/long, absent from the selected document, or does not contain the answer text. Keep the four-option and duplicate-question checks.
 - Show the quote beside each editable question in the draft review. On save, retain the quote and source document ID in the explanation so a learner can inspect the basis after taking the Quiz.
+- If the reviewer edits the answer, block saving while it no longer appears in both the quoted source and the option list. A frontend regression test covers this correction path.
 - Preserve manual review: a literal quote can be real yet unrelated to the question or can support a different interpretation. The app does not claim semantic verification.
 
 ## Verification
 
-`AiQuizGenerationServiceTests` uses a simulated provider response over one known source chunk. It accepts a matching quote and rejects an invented quote or answer absent from the quote. `QuizPage.test.jsx` checks that the quote is visible before saving and remains in the saved explanation. The full local run after this change passed 79 backend and 55 frontend tests, with frontend lint and build passing.
+`AiQuizGenerationServiceTests` uses a simulated provider response over one known source chunk. It accepts a matching quote and rejects an invented quote or answer absent from the quote. `QuizPage.test.jsx` checks that the quote is visible before saving, remains in the saved explanation and blocks an edited answer without source support. The full local run passed 79 backend and 56 frontend tests, with frontend lint and build passing.
 
 A live provider call and review by another group member remain unrecorded. When a key is available, record the provider/model, document, raw draft, reviewed correction and outcome without committing the key or private source material.

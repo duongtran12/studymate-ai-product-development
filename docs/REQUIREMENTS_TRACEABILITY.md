@@ -46,7 +46,7 @@ A requirement is complete only when implementation, automated verification and a
 ## Cross-cutting evidence
 
 - UX: responsive React pages, design guardrails, document/Quiz filtering, dashboard recommendations and learning goals.
-- Quality: 79 backend tests and 55 frontend tests, ESLint and production build passed locally on 2026-12-04 after the Quiz changes. Backend integration tests still use H2 compatibility mode.
+- Quality: 79 backend tests and 56 frontend tests, ESLint and production build passed locally on 2026-12-04 after the Quiz changes. Backend integration tests still use H2 compatibility mode.
 - Automation: GitHub Actions runs backend tests, a PostgreSQL 17/Flyway migration smoke test and frontend test/lint/build on every push and Pull Request. All three jobs passed in run `47265807608`.
 - System journey: `CoreLearningJourneyIntegrationTests` exercises registration, upload, grounded study, Quiz creation and a scored attempt.
 

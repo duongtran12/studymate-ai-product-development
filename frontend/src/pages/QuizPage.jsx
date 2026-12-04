@@ -13,6 +13,10 @@ function asPrototype(quiz) {
   return { ...quiz, questions: [{ id: "prototype-question", questionText: quiz.question, options: quiz.options, correctAnswer: quiz.correctAnswer }] };
 }
 
+function normalizedText(value) {
+  return String(value ?? "").trim().replace(/\s+/g, " ").toLocaleLowerCase("vi-VN");
+}
+
 export default function QuizPage({ quiz, loading = false, error = "", onRetry }) {
   const suppliedQuiz = asPrototype(quiz);
   const [searchParams] = useSearchParams();
@@ -126,6 +130,12 @@ export default function QuizPage({ quiz, loading = false, error = "", onRetry })
   }
   async function saveGeneratedDraft() {
     if (!generatedDraft || submitting) return;
+    if (generatedDraft.questions.some((question) => !normalizedText(question.answerText)
+      || !normalizedText(question.sourceQuote).includes(normalizedText(question.answerText))
+      || !question.options.some((option) => normalizedText(option) === normalizedText(question.answerText)))) {
+      setGenerationError("Đáp án đã sửa không còn khớp với đoạn trích hoặc các lựa chọn. Hãy kiểm tra lại trước khi lưu.");
+      return;
+    }
     setSubmitting(true); setGenerationError("");
     try {
       const reviewedQuiz = { ...generatedDraft, questions: generatedDraft.questions.map(({ sourceQuote, sourceDocumentId, ...question }) => ({
