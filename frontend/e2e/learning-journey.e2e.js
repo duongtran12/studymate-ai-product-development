@@ -65,3 +65,18 @@ test("learner can register, study a document and finish a short-answer quiz", as
   await page.goto("/courses");
   await expect(page).toHaveURL(/\/login$/);
 });
+
+test("mobile learner can reach profile and sign out", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/register");
+  await page.getByLabel("Email").fill(`mobile-${Date.now()}@example.test`);
+  await page.getByLabel("Mật khẩu", { exact: true }).fill("safe-password-123");
+  await page.getByLabel("Xác nhận mật khẩu").fill("safe-password-123");
+  await page.getByRole("button", { name: "Tạo tài khoản" }).click();
+  await expect(page.getByRole("heading", { name: "Hôm nay học gì?" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Điều hướng di động" }).getByRole("link", { name: "Hồ sơ" }).click();
+  await expect(page.getByRole("heading", { name: "Hồ sơ cá nhân" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "Đăng xuất" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+});
