@@ -21,6 +21,13 @@ public class MockGroundedAnswerGenerator implements GroundedAnswerGenerator {
 
 	private static final String INSUFFICIENT_CONTEXT_MESSAGE =
 			"Chưa đủ căn cứ từ tài liệu đã chọn để trả lời câu hỏi này.";
+	private static final Set<String> COMMON_TERMS = Set.of(
+			"các", "cho", "của", "đâu", "đây", "đến", "điều", "được", "dữ", "giải", "gì", "giúp", "hãy",
+			"không", "kiểm", "làm", "liệu", "một", "nào", "như", "những", "nội", "phải", "sao", "theo", "thế",
+			"tra", "trong", "trên", "và", "về", "với", "what", "which", "does", "the", "and", "how",
+			"from", "with", "this", "that", "about", "explain", "are");
+	private static final int MIN_MATCHING_TERMS = 2;
+	private static final double MIN_QUESTION_COVERAGE = 0.6;
 
 	private final CourseDocumentRepository documentRepository;
 	private final DocumentChunkRepository documentChunkRepository;
@@ -45,7 +52,8 @@ public class MockGroundedAnswerGenerator implements GroundedAnswerGenerator {
 				.map(documentId -> findDocument(documentId, request.courseId()))
 				.flatMap(document -> documentChunkRepository.findAllByDocumentIdOrderByChunkIndexAsc(document.id()).stream()
 						.map(chunk -> new RankedChunk(document, chunk, overlap(questionTerms, chunk.content()))))
-				.filter(match -> match.score() > 0)
+				.filter(match -> match.score() >= MIN_MATCHING_TERMS
+						&& match.score() / (double) questionTerms.size() >= MIN_QUESTION_COVERAGE)
 				.sorted(Comparator.comparingInt(RankedChunk::score).reversed()
 						.thenComparing(match -> match.document().id())
 						.thenComparing(match -> match.chunk().chunkIndex()))
@@ -81,6 +89,7 @@ public class MockGroundedAnswerGenerator implements GroundedAnswerGenerator {
 		return Pattern.compile("[^\\p{L}\\p{N}]+")
 				.splitAsStream(value.toLowerCase(Locale.ROOT))
 				.filter(term -> term.length() >= 3)
+				.filter(term -> !COMMON_TERMS.contains(term))
 				.collect(Collectors.toSet());
 	}
 
