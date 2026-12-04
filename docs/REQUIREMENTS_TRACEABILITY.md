@@ -47,15 +47,15 @@ A requirement is complete only when implementation, automated verification and a
 
 - UX: responsive React pages, design guardrails, document/Quiz filtering, dashboard recommendations and learning goals.
 - Quality: 80 backend tests and 56 frontend tests, ESLint and production build passed locally on 2026-12-04 after the Quiz changes. Backend integration tests still use H2 compatibility mode.
-- Automation: GitHub Actions runs backend tests, a PostgreSQL 17/Flyway migration smoke test and frontend test/lint/build on every push and Pull Request. All three jobs passed in run `47265807608`.
+- Automation: GitHub Actions runs backend tests, a PostgreSQL 17/Flyway migration and core API learning journey, and frontend test/lint/build on every push and Pull Request. All three jobs passed in runs `47290069146` and `47290464572`; the latter prints a 20-request API latency baseline.
 - System journey: `CoreLearningJourneyIntegrationTests` exercises registration, upload, grounded study, Quiz creation and a scored attempt.
 
 ## Remaining items before final demonstration
 
-1. Execute the browser manual checklists against a running local PostgreSQL environment and record Pass/Fail evidence; API-level tests do not replace this step.
+1. Execute the browser manual checklists against a running local PostgreSQL environment and record Pass/Fail evidence; the successful PostgreSQL API journey in CI does not replace this step. Follow `docs/evaluation/MVP_MEASUREMENT_PROTOCOL.md` for the original numeric goals.
 2. Complete the Figma import and clickable prototype when the external Starter-plan rate limit is available; the repository-side design source is ready, but the Figma artifact remains pending.
 3. Configure `STUDYMATE_AI_ENABLED`, a compatible API key and model if AI quiz generation or answer rewriting must be demonstrated live. The manual document/Quiz path works without it.
-4. Run the complete application journey against local PostgreSQL for the final demo. The CI PostgreSQL job verifies startup and migrations; the broader automated integration suite still uses H2 compatibility mode.
+4. Run the complete browser journey against local PostgreSQL for the final demo. The CI PostgreSQL job now verifies a core API journey; the broader automated integration suite still uses H2 compatibility mode.
 5. Use `docs/quality/CURRENT_ACCEPTANCE_CHECKLIST.md` for current acceptance testing. Historical chapter documents are marked as snapshots of their respective development stages.
 
 ## Out of MVP scope

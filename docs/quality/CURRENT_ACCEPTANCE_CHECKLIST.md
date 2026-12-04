@@ -12,8 +12,9 @@ Updated: 2026-12-04. This checklist describes the current application. Chapter 7
 - GitHub Actions run [47265807608](https://github.com/duongtran12/studymate-ai-product-development/actions/runs/47265807608) passed all three jobs after commit `a4e0900`: Backend tests, Frontend quality and a Spring Boot/Flyway smoke test on PostgreSQL 17.
 - A later local backend run passed 75 tests after the default retrieval guard and twelve-case source-selection check. The fixture and its limits are in `docs/evaluation/GROUNDING_BASELINE.md`.
 - After the Quiz update, the full local suite passed 80 backend tests and 56 frontend tests; frontend lint and production build passed. The new AI draft tests use a simulated provider response, not a live API key.
+- GitHub Actions [run 47290069146](https://github.com/duongtran12/studymate-ai-product-development/actions/runs/47290069146) passed the PostgreSQL 17 migration and API learning journey (registration, DOCX upload, sourced and out-of-scope Q&A, short-answer Quiz and persisted attempt). [Run 47290464572](https://github.com/duongtran12/studymate-ai-product-development/actions/runs/47290464572) passed the same journey with a 20-request API latency sample printed to the job log. The sample repeats one question and does not measure browser or external AI latency.
 
-These automated checks prove that migrations and the Spring context work on PostgreSQL 17 in CI; they do not prove the complete browser journey. Docker Desktop did not start during this local verification, so the manual rows below are deliberately unmarked.
+These automated checks prove that migrations and a core API learning journey work on PostgreSQL 17 in CI; they do not prove the complete browser journey. Docker Desktop was unavailable during this local verification, so the manual rows below are deliberately unmarked. Use `docs/evaluation/MVP_MEASUREMENT_PROTOCOL.md` for the PRD numeric targets.
 
 ## Manual run record
 

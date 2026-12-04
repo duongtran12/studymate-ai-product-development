@@ -46,7 +46,7 @@ Nếu muốn theo dõi toàn bộ hành trình, bản quay đầy đủ nằm tr
 - **Backend:** Java 21, Spring Boot, Spring Security và Spring Data JDBC. Backend xử lý tài khoản, môn học, tài liệu, phiên học và Quiz.
 - **Dữ liệu:** PostgreSQL 17; Flyway quản lý thay đổi cấu trúc cơ sở dữ liệu. Tệp tải lên được lưu trong thư mục dữ liệu cục bộ.
 - **Xử lý tài liệu:** Apache PDFBox đọc PDF và Apache POI đọc DOCX. Nội dung trích xuất được chia thành các đoạn để tìm nguồn phù hợp cho câu hỏi.
-- **Kiểm tra chất lượng:** JUnit cho backend, Vitest và ESLint cho frontend. GitHub Actions kiểm tra cả Flyway trên PostgreSQL 17 sau mỗi lần push hoặc Pull Request.
+- **Kiểm tra chất lượng:** JUnit cho backend, Vitest và ESLint cho frontend. GitHub Actions kiểm tra Flyway và hành trình API cốt lõi trên PostgreSQL 17 sau mỗi lần push hoặc Pull Request.
 
 ## Chạy trên máy cá nhân
 

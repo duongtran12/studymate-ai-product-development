@@ -108,3 +108,5 @@ Sinh viên thường phải đọc nhiều loại tài liệu rời rạc như s
 - Thời gian hoàn tất một phiên hỏi đáp thông thường dưới 10 giây, không tính hàng đợi xử lý tài liệu.
 - Tối thiểu 90% luồng MVP hoàn thành không cần hướng dẫn trực tiếp.
 - Không có lỗi phân quyền nghiêm trọng trong các kịch bản kiểm thử.
+
+Quy trình đo và cách ghi bằng chứng cho các mục tiêu này nằm trong [MVP measurement plan](evaluation/MVP_MEASUREMENT_PROTOCOL.md). Chưa có kết quả nghiệm thu độc lập cho các tỷ lệ và thời gian nêu trên.
