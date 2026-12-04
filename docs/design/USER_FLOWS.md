@@ -1,5 +1,7 @@
 # StudyMate User Flows
 
+> Historical design handoff from before a draft Figma file was created. For the current Figma status, see `FIGMA_LINKS.md`; a clickable Figma prototype and OpenDesign export are not yet claimed.
+
 ## Figma handoff
 
 No Figma account or file is available in this session, so this repository contains the source specification rather than a claimed Figma artefact. Import these flows into a Figma page named `StudyMate Chapter 4`, create one section per flow, then record the file and prototype URLs in `docs/design/FIGMA_LINKS.md`.

@@ -37,6 +37,6 @@ The main history includes commits from three contributor emails and merged Pull 
 
 1. Run the current browser acceptance checklist with PostgreSQL and attach genuine Pass/Fail evidence. Do not fill results from memory or from the video alone.
 2. If demonstrating optional AI, configure a provider, test the generated output against source material, and record both a successful and a rejected/failed case without exposing the API key.
-3. Measure the PRD's citation-accuracy, response-time and unaided-use targets before citing percentages as achieved results.
+3. Measure the PRD's citation-accuracy, response-time and unaided-use targets before citing percentages as achieved results. Acknowledge that short-answer Quiz and semantic retrieval remain outside the implemented scope.
 4. Link a real Figma clickable prototype or OpenDesign export if the group decides to claim those tools were used; otherwise present the repository wireframes and React prototype accurately.
 5. Add the final report and presentation reference, including each member's contribution and what was changed after AI review.

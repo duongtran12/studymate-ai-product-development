@@ -42,5 +42,6 @@ Use a disposable account and course. Mark each row Pass or Fail only after perfo
 
 - Default document Q&A uses lexical chunk overlap and returns source excerpts; optional AI can rewrite an answer from those excerpts. This is not a semantic vector-search benchmark.
 - AI-generated Quiz questions are validated for shape before review, but factual support still requires human inspection. The existing video demonstrates the manual Quiz path, not live AI generation.
+- Quiz questions currently use multiple-choice options; the short-answer type proposed in the original PRD is not implemented.
 - The PRD's 80% citation accuracy, response-time and 90% unaided-flow targets are goals until a measured evaluation record is added.
 - The Figma clickable prototype and OpenDesign export are not represented as complete artifacts in this repository.

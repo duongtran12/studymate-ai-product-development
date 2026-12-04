@@ -5,6 +5,10 @@
 **Trạng thái:** Draft  
 **Chủ sở hữu:** Nhóm StudyMate
 
+> Đây là bản yêu cầu **ban đầu** ngày 08/09/2026, được giữ lại để người chấm thấy quá trình hình thành và thay đổi phạm vi. Trạng thái triển khai mới nhất nằm trong [ma trận yêu cầu](REQUIREMENTS_TRACEABILITY.md), [checklist nghiệm thu](quality/CURRENT_ACCEPTANCE_CHECKLIST.md) và [minh chứng quá trình](PROCESS_AND_GRADING_EVIDENCE.md).
+
+**Đối chiếu tại ngày 04/12/2026:** luồng hỏi đáp mặc định truy xuất đoạn bằng từ khóa trùng và trả nội dung có trích dẫn; diễn đạt lại bằng LLM và tạo Quiz bằng AI cần cấu hình dịch vụ ngoài. Quiz hiện hỗ trợ trắc nghiệm; dạng trả lời ngắn và tìm kiếm ngữ nghĩa trong định hướng ban đầu chưa được triển khai. Các mục tiêu 80% dẫn nguồn đúng, dưới 10 giây và 90% tự sử dụng ở mục 10 **chưa có phép đo để xác nhận đạt**. Không trình bày các mục tiêu đó như kết quả đã nghiệm thu.
+
 ## 1. Tổng quan
 
 StudyMate là trợ lý học tập cá nhân giúp sinh viên học từ chính tài liệu môn học. Người dùng có thể tải tài liệu lên, xem nội dung đã được xử lý, đặt câu hỏi theo ngữ cảnh tài liệu và ôn tập qua các câu hỏi được tạo tự động.

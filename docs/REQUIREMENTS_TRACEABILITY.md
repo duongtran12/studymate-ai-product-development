@@ -34,7 +34,7 @@ A requirement is complete only when implementation, automated verification and a
 - User stories: US-06.
 - Implementation: manual Quiz creation, source document references, attempt persistence, scoring, detailed answer feedback, history, deletion, search and dashboard performance. AI Quiz generation supports size and difficulty controls when an AI provider is configured.
 - Verification: Quiz API tests cover creation, source ownership, scoring, feedback and history. The core journey creates a document-scoped Quiz and submits an attempt.
-- Status: **Complete for manual Quiz flow**; **Complete with demo dependency for AI generation** because it requires an API key/provider.
+- Status: **Complete for multiple-choice manual Quiz flow**; AI generation has a demo dependency because it requires an API key/provider. The original PRD also requested short-answer questions, which are **not implemented**. Do not mark the full original FR-04 scope complete.
 
 ### FR-05 — Study-session continuity
 
