@@ -133,11 +133,16 @@ jobs:
         run: pnpm --dir frontend exec playwright install --with-deps chromium
       - name: Start backend and wait for HTTP
         run: |
-          chmod +x mvnw
-          nohup bash ./mvnw --batch-mode --no-transfer-progress spring-boot:run > backend.log 2>&1 &
+          mvn --version
+          nohup mvn --batch-mode --no-transfer-progress spring-boot:run > backend.log 2>&1 &
+          backend_pid=$!
           for attempt in {1..90}; do
             status=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/v1/ai/status || true)
             if [ "$status" != "000" ]; then exit 0; fi
+            if ! kill -0 "$backend_pid" 2>/dev/null; then
+              cat backend.log
+              exit 1
+            fi
             sleep 2
           done
           cat backend.log
