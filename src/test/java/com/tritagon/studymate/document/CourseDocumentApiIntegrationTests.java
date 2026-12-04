@@ -166,6 +166,61 @@ class CourseDocumentApiIntegrationTests {
 	}
 
 	@Test
+	void failedReprocessingDoesNotPreviewStaleChunks() throws Exception {
+		MockMultipartFile file = new MockMultipartFile("file", "stale.docx",
+				"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+				docx("Dependency injection gives an object its dependencies."));
+		MvcResult uploadResult = mockMvc.perform(multipart("/api/v1/courses/{courseId}/documents", COURSE_ID)
+				.file(file).header("X-User-Id", OWNER_ID))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.processingStatus").value("READY"))
+				.andReturn();
+		long documentId = ((Number) com.jayway.jsonpath.JsonPath.read(
+				uploadResult.getResponse().getContentAsString(), "$.id")).longValue();
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM document_chunks WHERE document_id = ?", Integer.class, documentId))
+				.isEqualTo(1);
+		String storagePath = jdbc.queryForObject("SELECT storage_path FROM documents WHERE id = ?", String.class, documentId);
+		Files.delete(STORAGE_ROOT.resolve(storagePath));
+
+		mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+				"/api/v1/courses/{courseId}/documents/{documentId}/reprocess", COURSE_ID, documentId)
+				.header("X-User-Id", OWNER_ID))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.processingStatus").value("FAILED"));
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM document_chunks WHERE document_id = ?", Integer.class, documentId))
+				.isZero();
+
+		mockMvc.perform(get("/api/v1/courses/{courseId}/documents/{documentId}/preview", COURSE_ID, documentId)
+				.header("X-User-Id", OWNER_ID))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.processingStatus").value("FAILED"))
+				.andExpect(jsonPath("$.chunkCount").value(0))
+				.andExpect(jsonPath("$.excerpts.length()").value(0));
+	}
+
+	@Test
+	void failedLegacyDocumentDoesNotExposePreviouslyStoredPreview() throws Exception {
+		MockMultipartFile file = new MockMultipartFile("file", "legacy.docx",
+				"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+				docx("Legacy text should not be shown after processing fails."));
+		MvcResult uploadResult = mockMvc.perform(multipart("/api/v1/courses/{courseId}/documents", COURSE_ID)
+				.file(file).header("X-User-Id", OWNER_ID))
+				.andExpect(status().isCreated()).andReturn();
+		long documentId = ((Number) com.jayway.jsonpath.JsonPath.read(
+				uploadResult.getResponse().getContentAsString(), "$.id")).longValue();
+		jdbc.update("UPDATE documents SET processing_status = 'FAILED' WHERE id = ?", documentId);
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM document_chunks WHERE document_id = ?", Integer.class, documentId))
+				.isEqualTo(1);
+
+		mockMvc.perform(get("/api/v1/courses/{courseId}/documents/{documentId}/preview", COURSE_ID, documentId)
+				.header("X-User-Id", OWNER_ID))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.processingStatus").value("FAILED"))
+				.andExpect(jsonPath("$.chunkCount").value(0))
+				.andExpect(jsonPath("$.excerpts.length()").value(0));
+	}
+
+	@Test
 	void rejectsUploadWhenMultipartFileIsMissing() throws Exception {
 		mockMvc.perform(multipart("/api/v1/courses/{courseId}/documents", COURSE_ID)
 				.header("X-User-Id", OWNER_ID))

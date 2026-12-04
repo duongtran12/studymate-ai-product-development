@@ -45,6 +45,9 @@ public class CourseDocumentService {
 	public DocumentPreviewResponse preview(Long ownerId, Long courseId, Long documentId) {
 		ensureOwnedCourse(ownerId, courseId);
 		CourseDocument document = findDocument(courseId, documentId);
+		if (!"READY".equals(document.processingStatus())) {
+			return new DocumentPreviewResponse(document.id(), document.processingStatus(), 0, List.of());
+		}
 		long chunkCount = documentChunkRepository.countByDocumentId(document.id());
 		List<String> excerpts = documentChunkRepository.findTop3ByDocumentIdOrderByChunkIndexAsc(document.id()).stream()
 				.map(chunk -> previewExcerpt(chunk.content()))
@@ -95,6 +98,7 @@ public class CourseDocumentService {
 			documentIngestionService.ingest(processing);
 			return CourseDocumentResponse.from(withStatus(processing, "READY"));
 		} catch (RuntimeException exception) {
+			documentChunkRepository.deleteByDocumentId(processing.id());
 			return CourseDocumentResponse.from(withStatus(processing, "FAILED"));
 		}
 	}
