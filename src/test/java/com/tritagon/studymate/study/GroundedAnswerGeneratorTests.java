@@ -35,11 +35,11 @@ class GroundedAnswerGeneratorTests {
 	@Mock
 	private DocumentChunkRepository documentChunkRepository;
 
-	private MockGroundedAnswerGenerator generator;
+	private LexicalGroundedAnswerGenerator generator;
 
 	@BeforeEach
 	void setUp() {
-		generator = new MockGroundedAnswerGenerator(documentRepository, documentChunkRepository, Optional.empty());
+		generator = new LexicalGroundedAnswerGenerator(documentRepository, documentChunkRepository, Optional.empty());
 	}
 
 	@Test

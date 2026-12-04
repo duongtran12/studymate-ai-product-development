@@ -36,7 +36,7 @@ class GroundingEvaluationTests {
 
 	@Test
 	void selectedSourcesAnswerSupportedQuestionsAndRejectOutOfScopeQuestions() {
-		MockGroundedAnswerGenerator generator = new MockGroundedAnswerGenerator(documents, chunks, Optional.empty());
+		LexicalGroundedAnswerGenerator generator = new LexicalGroundedAnswerGenerator(documents, chunks, Optional.empty());
 		List<Case> cases = List.of(
 				new Case("Kiểm thử đơn vị kiểm tra gì?", 11L),
 				new Case("Mock thay thế phụ thuộc bên ngoài ra sao?", 11L),

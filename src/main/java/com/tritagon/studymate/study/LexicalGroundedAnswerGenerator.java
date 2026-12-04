@@ -17,7 +17,7 @@ import com.tritagon.studymate.document.DocumentChunk;
 import com.tritagon.studymate.document.DocumentChunkRepository;
 
 @Service
-public class MockGroundedAnswerGenerator implements GroundedAnswerGenerator {
+public class LexicalGroundedAnswerGenerator implements GroundedAnswerGenerator {
 
 	private static final String INSUFFICIENT_CONTEXT_MESSAGE =
 			"Chưa đủ căn cứ từ tài liệu đã chọn để trả lời câu hỏi này.";
@@ -33,7 +33,7 @@ public class MockGroundedAnswerGenerator implements GroundedAnswerGenerator {
 	private final DocumentChunkRepository documentChunkRepository;
 	private final Optional<OpenAiCompatibleGroundedAnswerRewriter> answerRewriter;
 
-	public MockGroundedAnswerGenerator(CourseDocumentRepository documentRepository,
+	public LexicalGroundedAnswerGenerator(CourseDocumentRepository documentRepository,
 			DocumentChunkRepository documentChunkRepository,
 			Optional<OpenAiCompatibleGroundedAnswerRewriter> answerRewriter) {
 		this.documentRepository = documentRepository;
