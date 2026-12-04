@@ -49,6 +49,23 @@ public class DocumentFileDeletionService {
 		});
 	}
 
+	public void deleteIfRolledBack(String storagePath) {
+		if (!TransactionSynchronizationManager.isActualTransactionActive()
+				|| !TransactionSynchronizationManager.isSynchronizationActive()) {
+			throw new IllegalStateException("Upload cleanup requires an active transaction.");
+		}
+		TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+			@Override
+			public void afterCompletion(int status) {
+				if (status == STATUS_ROLLED_BACK) {
+					deleteRolledBackUpload(storagePath);
+				} else if (status == STATUS_UNKNOWN) {
+					logger.warn("Upload transaction outcome is unknown; retaining file {}", storagePath);
+				}
+			}
+		});
+	}
+
 	@EventListener(ApplicationReadyEvent.class)
 	@Scheduled(initialDelayString = "${studymate.storage.deletion-retry-ms:600000}",
 			fixedDelayString = "${studymate.storage.deletion-retry-ms:600000}")
@@ -64,6 +81,20 @@ public class DocumentFileDeletionService {
 					"DELETE FROM document_file_deletions WHERE storage_path = ?", storagePath));
 		} catch (RuntimeException exception) {
 			logger.warn("Document file cleanup will be retried for {}: {}", storagePath, exception.getMessage());
+		}
+	}
+
+	private void deleteRolledBackUpload(String storagePath) {
+		try {
+			storage.delete(storagePath);
+		} catch (RuntimeException exception) {
+			try {
+				cleanupTransaction.executeWithoutResult(status -> jdbcTemplate.update(
+						"INSERT INTO document_file_deletions (storage_path) VALUES (?)", storagePath));
+			} catch (RuntimeException queueFailure) {
+				exception.addSuppressed(queueFailure);
+			}
+			logger.error("Could not remove file from rolled-back upload: {}", storagePath, exception);
 		}
 	}
 }

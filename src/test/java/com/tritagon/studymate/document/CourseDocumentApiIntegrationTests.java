@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -55,6 +56,9 @@ class CourseDocumentApiIntegrationTests {
 
 	@Autowired
 	private PlatformTransactionManager transactionManager;
+
+	@Autowired
+	private CourseDocumentService documentService;
 
 	@DynamicPropertySource
 	static void storageProperties(DynamicPropertyRegistry registry) {
@@ -215,6 +219,58 @@ class CourseDocumentApiIntegrationTests {
 		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM documents WHERE id = ?", Integer.class, documentId)).isEqualTo(1);
 		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM document_file_deletions", Integer.class)).isZero();
 		assertThat(storedFile).exists();
+	}
+
+	@Test
+	void rolledBackUploadRemovesNewlyStoredFile() throws Exception {
+		MockMultipartFile file = new MockMultipartFile("file", "rollback-upload.docx",
+				"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+				docx("A document whose upload transaction will be rolled back."));
+		AtomicReference<Path> storedFile = new AtomicReference<>();
+
+		new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+			CourseDocumentResponse uploaded = documentService.upload(OWNER_ID, COURSE_ID, file);
+			String storagePath = jdbc.queryForObject("SELECT storage_path FROM documents WHERE id = ?",
+					String.class, uploaded.id());
+			storedFile.set(STORAGE_ROOT.resolve(storagePath));
+			assertThat(storedFile.get()).exists();
+			status.setRollbackOnly();
+		});
+
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM documents", Integer.class)).isZero();
+		assertThat(storedFile.get()).doesNotExist();
+	}
+
+	@Test
+	void failedRollbackCleanupRemainsQueuedForRetry() throws Exception {
+		MockMultipartFile file = new MockMultipartFile("file", "rollback-retry.docx",
+				"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+				docx("A document whose rollback cleanup will need a retry."));
+		AtomicReference<Path> storedFile = new AtomicReference<>();
+		AtomicReference<Path> blocker = new AtomicReference<>();
+
+		new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+			CourseDocumentResponse uploaded = documentService.upload(OWNER_ID, COURSE_ID, file);
+			String storagePath = jdbc.queryForObject("SELECT storage_path FROM documents WHERE id = ?",
+					String.class, uploaded.id());
+			storedFile.set(STORAGE_ROOT.resolve(storagePath));
+			try {
+				Files.delete(storedFile.get());
+				Files.createDirectory(storedFile.get());
+				blocker.set(storedFile.get().resolve("blocker.txt"));
+				Files.writeString(blocker.get(), "keep directory nonempty");
+			} catch (IOException exception) {
+				throw new IllegalStateException(exception);
+			}
+			status.setRollbackOnly();
+		});
+
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM documents", Integer.class)).isZero();
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM document_file_deletions", Integer.class)).isEqualTo(1);
+		Files.delete(blocker.get());
+		fileDeletionService.retryPending();
+		assertThat(storedFile.get()).doesNotExist();
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM document_file_deletions", Integer.class)).isZero();
 	}
 
 	@Test

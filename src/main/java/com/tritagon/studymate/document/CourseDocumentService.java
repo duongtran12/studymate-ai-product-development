@@ -64,6 +64,7 @@ public class CourseDocumentService {
 		DocumentUploadValidator.ValidatedDocument fileMetadata = documentUploadValidator.validate(file);
 		String storagePath = storage.store(courseId, file);
 		try {
+			fileDeletionService.deleteIfRolledBack(storagePath);
 			OffsetDateTime now = OffsetDateTime.now();
 			CourseDocument saved = documentRepository.save(new CourseDocument(
 					null,
@@ -82,7 +83,11 @@ public class CourseDocumentService {
 				return CourseDocumentResponse.from(withStatus(saved, "FAILED"));
 			}
 		} catch (RuntimeException exception) {
-			storage.delete(storagePath);
+			try {
+				storage.delete(storagePath);
+			} catch (RuntimeException cleanupFailure) {
+				exception.addSuppressed(cleanupFailure);
+			}
 			throw exception;
 		}
 	}

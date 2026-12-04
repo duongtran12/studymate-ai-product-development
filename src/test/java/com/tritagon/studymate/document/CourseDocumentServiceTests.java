@@ -83,6 +83,7 @@ class CourseDocumentServiceTests {
 		assertThat(initialDocument.contentType()).isEqualTo("application/pdf");
 		assertThat(initialDocument.fileSizeBytes()).isEqualTo((long) file.getSize());
 		verify(courseAccessService).requireOwnedCourse(OWNER_ID, COURSE_ID);
+		verify(fileDeletionService).deleteIfRolledBack("course-21/generated.pdf");
 	}
 
 	@Test
