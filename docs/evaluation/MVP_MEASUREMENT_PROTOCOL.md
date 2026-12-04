@@ -14,6 +14,8 @@ Prepare at least 30 distinct, answerable questions across at least three course 
 
 On the same configured setup used for the final demo, send at least 30 distinct ordinary questions after document processing is complete. Include warm and first-request timings. Measure from submitting the question in the browser until the answer and citation are visible; record every elapsed time, failures and timeouts. Report median, 95th percentile, maximum and the proportion below 10 seconds. If the AI provider is enabled, run a separate series for that mode. The PostgreSQL CI test prints a 20-sample API-only baseline using one repeated question; it excludes the browser, network and external AI latency, so it cannot establish this PRD target.
 
+The optional synthetic browser benchmark (`SYNTHETIC_BROWSER_BENCHMARK.md`) adds 30 distinct questions and browser-visible timings on three generated documents. Its raw CI artifact is useful for regression checks, but it is still not the final-demo setup with real course material or a live AI provider.
+
 ## Unaided MVP use: target at least 90%
 
 Recruit users who did not build the app. Give each tester the same five task goals without step-by-step instructions: register/login, create a course, upload and inspect a document, ask a sourced and an out-of-scope question, and create and complete a Quiz. Observe without prompting. Record each task attempt as completed unaided, completed with help, or failed, together with the blocker and time. Report `unaided completed tasks / all attempted tasks`; report the number of testers and tasks as well. A teammate performing the demo does not count as an independent user.
