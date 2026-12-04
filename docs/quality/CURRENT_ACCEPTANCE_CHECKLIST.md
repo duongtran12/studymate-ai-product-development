@@ -11,6 +11,7 @@ Updated: 2026-12-04. This checklist describes the current application. Chapter 7
 - `python -m py_compile scripts/seed_demo_library.py` and `git diff --check` passed.
 - GitHub Actions run [47265807608](https://github.com/duongtran12/studymate-ai-product-development/actions/runs/47265807608) passed all three jobs after commit `a4e0900`: Backend tests, Frontend quality and a Spring Boot/Flyway smoke test on PostgreSQL 17.
 - A later local backend run passed 75 tests after the default retrieval guard and twelve-case source-selection check. The fixture and its limits are in `docs/evaluation/GROUNDING_BASELINE.md`.
+- After the Quiz update, the full local suite passed 79 backend tests and 55 frontend tests; frontend lint and production build passed. The new AI draft tests use a simulated provider response, not a live API key.
 
 These automated checks prove that migrations and the Spring context work on PostgreSQL 17 in CI; they do not prove the complete browser journey. Docker Desktop did not start during this local verification, so the manual rows below are deliberately unmarked.
 
@@ -35,15 +36,15 @@ Use a disposable account and course. Mark each row Pass or Fail only after perfo
 | 3. Course | Create, edit, open and delete a course. Check validation for an empty name and verify changes survive refresh. | ☐ Pass ☐ Fail — |
 | 4. Document | Upload a text-based PDF and DOCX to the correct course. Check extraction preview, ready/error status, search/filter, reprocessing and deletion. Reject an unsupported or oversized file without persisted metadata. | ☐ Pass ☐ Fail — |
 | 5. Study session | Create a session scoped to a ready document. Ask a supported question; inspect the citation and reload the history. Ask an out-of-scope question; check that the application states insufficient evidence. | ☐ Pass ☐ Fail — |
-| 6. Manual Quiz | Create a document-linked Quiz, complete it with a wrong answer, inspect the explanation and source, retry with a correct answer, then inspect attempt history and dashboard progress. | ☐ Pass ☐ Fail — |
+| 6. Manual Quiz | Create a document-linked multiple-choice Quiz and a short-answer Quiz. Submit wrong and correct answers, inspect explanations and sources, retry, then inspect attempt history and dashboard progress. Check that a semantically similar but differently worded short answer is marked wrong under the current exact-match rule. | ☐ Pass ☐ Fail — |
 | 7. Profile | Update the display name and change the password. Confirm the old session is invalidated and the new password works. | ☐ Pass ☐ Fail — |
-| 8. Optional AI | If a provider key and model are configured, generate a Quiz draft, review/edit it before saving, and check each answer against its source. Also test provider failure. Mark N/A when no provider is configured; do not claim this was demonstrated by the existing video. | ☐ Pass ☐ Fail ☐ N/A — |
+| 8. Optional AI | If a provider key and model are configured, generate a Quiz draft, inspect the exact source quote and answer for every question, edit if needed, then save. Also test provider failure and an invalid quote response. Mark N/A when no provider is configured; do not claim this was demonstrated by the existing video. | ☐ Pass ☐ Fail ☐ N/A — |
 | 9. Responsive use | Repeat the essential course, document, session and Quiz actions at a narrow viewport. Check labels, focus, overflow and error messages. | ☐ Pass ☐ Fail — |
 
 ## Honest scope notes
 
 - Default document Q&A uses conservative lexical chunk overlap and returns source excerpts; optional AI can rewrite an answer from those excerpts. The twelve-case check is not a semantic vector-search benchmark or proof of the PRD accuracy target.
-- AI-generated Quiz questions are validated for shape before review, but factual support still requires human inspection. The existing video demonstrates the manual Quiz path, not live AI generation.
-- Quiz questions currently use multiple-choice options; the short-answer type proposed in the original PRD is not implemented.
+- AI-generated Quiz questions are validated for shape and an exact quote containing the answer from the selected source document. This cannot prove the quote entails the full question or explanation; factual support still requires human inspection. The existing video demonstrates the manual Quiz path, not live AI generation.
+- Manual Quiz supports multiple-choice and short-answer questions. Short answers are scored by trimmed, case-insensitive exact text, so equivalent phrasing can be marked wrong.
 - The PRD's 80% citation accuracy, response-time and 90% unaided-flow targets are goals until a measured evaluation record is added.
 - The Figma clickable prototype and OpenDesign export are not represented as complete artifacts in this repository.

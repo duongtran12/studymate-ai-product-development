@@ -32,9 +32,9 @@ A requirement is complete only when implementation, automated verification and a
 ### FR-04 — Quiz-based revision
 
 - User stories: US-06.
-- Implementation: manual Quiz creation, source document references, attempt persistence, scoring, detailed answer feedback, history, deletion, search and dashboard performance. AI Quiz generation supports size and difficulty controls when an AI provider is configured.
-- Verification: Quiz API tests cover creation, source ownership, scoring, feedback and history. The core journey creates a document-scoped Quiz and submits an attempt.
-- Status: **Complete for multiple-choice manual Quiz flow**; AI generation has a demo dependency because it requires an API key/provider. The original PRD also requested short-answer questions, which are **not implemented**. Do not mark the full original FR-04 scope complete.
+- Implementation: manual multiple-choice and short-answer Quiz creation, source document references, attempt persistence, scoring, detailed answer feedback, history, deletion, search and dashboard performance. Short answers use case-insensitive exact text comparison after trimming; semantic equivalents are not automatically accepted. AI Quiz generation supports multiple-choice size and difficulty controls when a provider is configured. Each generated answer requires a verbatim source quote in the chosen document and the draft exposes that quote for review.
+- Verification: Quiz API tests cover creation, source ownership, both question types, scoring, feedback and history. The core journey creates a document-scoped Quiz and submits an attempt. AI draft unit tests reject invented source quotes and unsupported answers; a frontend test verifies that the quote is shown and retained when saving.
+- Status: **Complete for manual multiple-choice and exact-match short-answer flows**. AI generation has a demo dependency because it requires an API key/provider. Quote validation checks literal presence, not semantic entailment; human review of generated questions remains required.
 
 ### FR-05 — Study-session continuity
 
@@ -46,7 +46,7 @@ A requirement is complete only when implementation, automated verification and a
 ## Cross-cutting evidence
 
 - UX: responsive React pages, design guardrails, document/Quiz filtering, dashboard recommendations and learning goals.
-- Quality: 74 backend tests and 53 frontend tests, ESLint and production build passed locally on 2026-12-04 after the authentication fix. Backend integration tests still use H2 compatibility mode.
+- Quality: 79 backend tests and 55 frontend tests, ESLint and production build passed locally on 2026-12-04 after the Quiz changes. Backend integration tests still use H2 compatibility mode.
 - Automation: GitHub Actions runs backend tests, a PostgreSQL 17/Flyway migration smoke test and frontend test/lint/build on every push and Pull Request. All three jobs passed in run `47265807608`.
 - System journey: `CoreLearningJourneyIntegrationTests` exercises registration, upload, grounded study, Quiz creation and a scored attempt.
 

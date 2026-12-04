@@ -30,6 +30,7 @@ The main history includes commits from three contributor emails and merged Pull 
 
 - Selected AI-assisted reviews include `docs/ai-evidence/2026-10-01-course-edit-delete.md`, `docs/ai-evidence/2026-10-03-grounded-answer-debug-review.md` and the authentication audit follow-up dated 2026-12-04.
 - A 2026-12-04 grounding review records a discovered false citation, a first fix that broke the bilingual journey, the accepted correction and a twelve-case evaluation in `docs/evaluation/GROUNDING_BASELINE.md`.
+- Quiz scope was corrected in `7d34db0`: manual short-answer creation and exact-match grading now work alongside multiple choice. Commit `64fa05c` requires AI Quiz drafts to carry an exact source quote containing the answer; the review screen exposes and retains it. The simulated-provider review and its limits are in `docs/ai-evidence/2026-12-04-quiz-output-review.md`; a live AI review remains pending.
 - The current authentication fix is `459e165`: it rejects a forged identity header by default, requires a Bearer session outside isolated tests, and includes backend and frontend regression tests.
 - On 2026-12-04, 74 backend and 53 frontend tests passed locally, with frontend lint and build passing. GitHub Actions run `47265807608` also passed the PostgreSQL 17/Flyway smoke test. These checks are not equivalent to a completed browser acceptance run.
 - The README links four short demonstration clips and a complete local demo video. The video covers the manual Quiz path; it does not demonstrate live AI Quiz generation.
@@ -38,6 +39,6 @@ The main history includes commits from three contributor emails and merged Pull 
 
 1. Run the current browser acceptance checklist with PostgreSQL and attach genuine Pass/Fail evidence. Do not fill results from memory or from the video alone.
 2. If demonstrating optional AI, configure a provider, test the generated output against source material, and record both a successful and a rejected/failed case without exposing the API key.
-3. Measure the PRD's citation-accuracy, response-time and unaided-use targets before citing percentages as achieved results. Acknowledge that short-answer Quiz and semantic retrieval remain outside the implemented scope.
+3. Measure the PRD's citation-accuracy, response-time and unaided-use targets before citing percentages as achieved results. Explain that short-answer grading uses exact text matching and semantic retrieval remains outside the implemented scope.
 4. Link a real Figma clickable prototype or OpenDesign export if the group decides to claim those tools were used; otherwise present the repository wireframes and React prototype accurately.
 5. Add the final report and presentation reference, including each member's contribution and what was changed after AI review.

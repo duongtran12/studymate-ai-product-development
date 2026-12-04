@@ -13,7 +13,7 @@ StudyMate giúp sinh viên tổ chức tài liệu theo môn học và ôn tập
 1. **Tổ chức môn học:** tạo môn, cập nhật thông tin và mở không gian học riêng cho từng môn.
 2. **Xây thư viện tài liệu:** tải PDF/DOCX, theo dõi trạng thái xử lý và xem văn bản đã trích xuất. Tài liệu được gắn với môn học để dễ tìm lại.
 3. **Học bằng câu hỏi:** mở phiên học, chọn tài liệu và đặt câu hỏi. Câu trả lời hiển thị đoạn nguồn liên quan; nếu tài liệu không cung cấp đủ căn cứ, ứng dụng thông báo giới hạn đó.
-4. **Luyện tập với Quiz:** tạo câu hỏi thủ công, hoặc tạo từ tài liệu khi đã cấu hình dịch vụ AI. Người học có thể làm bài, xem đáp án và giải thích, làm lại và xem lịch sử kết quả.
+4. **Luyện tập với Quiz:** tạo câu trắc nghiệm hoặc trả lời ngắn thủ công; có thể tạo bản nháp trắc nghiệm từ tài liệu khi đã cấu hình dịch vụ AI. Bản nháp AI hiển thị đoạn trích nguồn để rà soát trước khi lưu. Người học có thể làm bài, xem đáp án và giải thích, làm lại và xem lịch sử kết quả. Câu trả lời ngắn hiện được chấm bằng so khớp văn bản, chưa hiểu các cách diễn đạt tương đương.
 5. **Theo dõi tiến độ:** trang tổng quan hiển thị hoạt động gần đây, kết quả Quiz, mục tiêu học tập và gợi ý bước tiếp theo.
 
 Ứng dụng cũng hỗ trợ đăng ký, đăng nhập, đăng xuất, cập nhật tên hiển thị và đổi mật khẩu.
