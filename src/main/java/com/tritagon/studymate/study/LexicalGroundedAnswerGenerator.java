@@ -50,6 +50,7 @@ public class LexicalGroundedAnswerGenerator implements GroundedAnswerGenerator {
 		Set<String> questionTerms = terms(request.question());
 		List<RankedChunk> matches = request.documentIds().stream()
 				.map(documentId -> findDocument(documentId, request.courseId()))
+				.filter(document -> "READY".equals(document.processingStatus()))
 				.flatMap(document -> documentChunkRepository.findAllByDocumentIdOrderByChunkIndexAsc(document.id()).stream()
 						.map(chunk -> new RankedChunk(document, chunk, overlap(questionTerms, chunk.content()))))
 				.filter(match -> match.score() >= MIN_MATCHING_TERMS

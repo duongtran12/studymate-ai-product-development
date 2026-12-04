@@ -2,6 +2,8 @@ package com.tritagon.studymate.study;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -76,6 +78,23 @@ class GroundedAnswerGeneratorTests {
 	}
 
 	@Test
+	void failedReprocessingCannotCiteStaleDocumentChunks() {
+		CourseDocument failed = new CourseDocument(DOCUMENT_ID, COURSE_ID, "chapter-06.pdf",
+				"71/chapter-06.pdf", "application/pdf", 1024L, "FAILED", OffsetDateTime.now(), OffsetDateTime.now());
+		when(documentRepository.findByIdAndCourseId(DOCUMENT_ID, COURSE_ID)).thenReturn(Optional.of(failed));
+		lenient().when(documentChunkRepository.findAllByDocumentIdOrderByChunkIndexAsc(DOCUMENT_ID)).thenReturn(List.of(
+				new DocumentChunk(91L, DOCUMENT_ID, 0,
+						"Dependency injection gives an object its dependencies instead of creating them directly.",
+						OffsetDateTime.now())));
+
+		GroundedAnswer answer = generator.generate(request(List.of(DOCUMENT_ID)));
+
+		assertThat(answer.status()).isEqualTo(GroundingStatus.INSUFFICIENT_CONTEXT);
+		assertThat(answer.citations()).isEmpty();
+		verify(documentChunkRepository, never()).findAllByDocumentIdOrderByChunkIndexAsc(DOCUMENT_ID);
+	}
+
+	@Test
 	void missingSelectedDocumentIsRejected() {
 		when(documentRepository.findByIdAndCourseId(DOCUMENT_ID, COURSE_ID)).thenReturn(Optional.empty());
 
@@ -126,7 +145,7 @@ class GroundedAnswerGeneratorTests {
 				"71/chapter-06.pdf",
 				"application/pdf",
 				1024L,
-				"UPLOADED",
+				"READY",
 				now,
 				now);
 	}
