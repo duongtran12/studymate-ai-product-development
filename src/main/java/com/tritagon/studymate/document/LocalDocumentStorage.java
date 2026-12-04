@@ -34,6 +34,11 @@ public class LocalDocumentStorage {
 			}
 			return relativePath.toString().replace('\\', '/');
 		} catch (IOException exception) {
+			try {
+				Files.deleteIfExists(destination);
+			} catch (IOException cleanupFailure) {
+				exception.addSuppressed(cleanupFailure);
+			}
 			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not store the uploaded document.", exception);
 		}
 	}
