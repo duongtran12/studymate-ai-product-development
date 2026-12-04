@@ -106,7 +106,7 @@ jobs:
       SPRING_DATASOURCE_USERNAME: studymate
       SPRING_DATASOURCE_PASSWORD: ci-test-password
       SPRING_PROFILES_ACTIVE: ci-browser
-      STUDYMATE_STORAGE_LOCAL_ROOT: ${{ runner.temp }}/studymate-browser-uploads
+      STUDYMATE_STORAGE_LOCAL_ROOT: ./target/browser-uploads
     steps:
       - name: Check out source
         uses: actions/checkout@v4
