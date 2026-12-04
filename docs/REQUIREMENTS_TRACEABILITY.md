@@ -13,7 +13,7 @@ A requirement is complete only when implementation, automated verification and a
 - User stories: US-01, US-02.
 - Implementation: registration, login, logout, Bearer session resolution, protected API boundaries, profile editing and secure password change with session invalidation.
 - Verification: auth/profile service tests; core learning journey registers a user and uses the returned Bearer token.
-- Status: **Complete**. The legacy `X-User-Id` fallback remains only for local compatibility and selected tests.
+- Status: **Complete for Bearer-token access**. The legacy `X-User-Id` fallback is disabled by default and enabled only by the isolated test profile; deployed environments must keep it disabled.
 
 ### FR-02 — Course document management
 

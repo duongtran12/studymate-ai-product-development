@@ -2,6 +2,7 @@
 
 import io
 import json
+import os
 import sys
 import urllib.error
 import urllib.request
@@ -14,7 +15,7 @@ from docx.shared import Cm, Pt
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data" / "demo-library"
 BASE_URL = "http://localhost:8080/api/v1"
-HEADERS = {"X-User-Id": "1"}
+HEADERS = {}
 DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 # Each entry contains one concrete concept, its explanation, and a matching quiz.
@@ -93,6 +94,11 @@ def upload(course_id, filename, content):
 
 
 def main():
+    credentials = {
+        "email": os.environ.get("STUDYMATE_DEMO_EMAIL", "demo@studymate.local"),
+        "password": os.environ.get("STUDYMATE_DEMO_PASSWORD", "studymate-demo"),
+    }
+    HEADERS["Authorization"] = "Bearer " + request("/auth/login", "POST", credentials)["token"]
     OUTPUT.mkdir(parents=True, exist_ok=True)
     courses = {item["code"]: item for item in request("/courses")}
     for code, name, description, slug, concept, explanation, question, options, correct_index in SUBJECTS:
@@ -120,7 +126,7 @@ def main():
             session = request("/study-sessions", "POST", {"courseId": course_id, "title": session_title, "documentIds": [document["id"]]})
             request(f"/study-sessions/{session['id']}/messages", "POST", {"question": question})
         print(f"OK {code}")
-    print("Demo library is ready for user 1.")
+    print(f"Demo library is ready for {credentials['email']}.")
 
 
 if __name__ == "__main__":

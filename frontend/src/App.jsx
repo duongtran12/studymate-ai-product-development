@@ -1,4 +1,5 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { getSessionToken } from "./api/apiClient";
 import AppLayout from "./layouts/AppLayout";
 import AuthPage from "./pages/AuthPage";
 import DashboardPage from "./pages/DashboardPage";
@@ -9,13 +10,17 @@ import QuizPage from "./pages/QuizPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import ProfilePage from "./pages/ProfilePage";
 
+function RequireSession() {
+  return getSessionToken() ? <AppLayout /> : <Navigate to="/login" replace />;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<AuthPage mode="login" />} />
         <Route path="/register" element={<AuthPage mode="register" />} />
-        <Route element={<AppLayout />}>
+        <Route element={<RequireSession />}>
         <Route index element={<DashboardPage mode="overview" />} />
         <Route path="courses" element={<DashboardPage mode="courses" />} />
           <Route path="courses/:courseId" element={<CourseOverviewPage />} />

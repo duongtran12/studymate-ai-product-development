@@ -25,9 +25,9 @@ Run the Spring Boot application from the repository root:
 
 The application reads the `SPRING_DATASOURCE_*` and `SERVER_PORT` environment variables. Their local examples are listed in `.env.example`; production values must be supplied by the deployment environment and never committed.
 
-The default local `dev` profile creates one `Demo Student` account (`demo@studymate.local`) after Flyway has applied migrations. The application supports registration and Bearer-token login; the React client stores the session token after login. For local compatibility, the client can still fall back to `X-User-Id: 1` when no session is present. To use another local fallback account, set `VITE_API_USER_ID` to its database ID before starting Vite.
+The default local `dev` profile creates one `Demo Student` account (`demo@studymate.local`, password `studymate-demo`) after Flyway has applied migrations. The application supports registration and Bearer-token login; the React client stores the session token after login. Open `/login` or register a separate account before using protected pages.
 
-This bootstrap account is restricted to the `dev` profile. A deployed environment must set an explicit non-dev profile and should use the Bearer-token authentication flow rather than the legacy `X-User-Id` fallback.
+This bootstrap account is restricted to the `dev` profile. A deployed environment must set an explicit non-dev profile and use Bearer-token authentication. The legacy `X-User-Id` header is disabled by default and enabled only in the isolated `test` profile for existing API integration tests. Never enable `studymate.auth.legacy-header-enabled` for a deployed application.
 
 ## Frontend
 

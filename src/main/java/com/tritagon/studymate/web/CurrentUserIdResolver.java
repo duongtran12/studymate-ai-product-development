@@ -6,6 +6,7 @@ import java.security.NoSuchAlgorithmException;
 import java.time.OffsetDateTime;
 
 import org.springframework.core.MethodParameter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.support.WebDataBinderFactory;
@@ -21,9 +22,12 @@ import com.tritagon.studymate.user.AuthSessionRepository;
 public class CurrentUserIdResolver implements HandlerMethodArgumentResolver {
 
 	private final AuthSessionRepository authSessionRepository;
+	private final boolean legacyHeaderEnabled;
 
-	public CurrentUserIdResolver(AuthSessionRepository authSessionRepository) {
+	public CurrentUserIdResolver(AuthSessionRepository authSessionRepository,
+			@Value("${studymate.auth.legacy-header-enabled:false}") boolean legacyHeaderEnabled) {
 		this.authSessionRepository = authSessionRepository;
+		this.legacyHeaderEnabled = legacyHeaderEnabled;
 	}
 
 	@Override
@@ -38,6 +42,9 @@ public class CurrentUserIdResolver implements HandlerMethodArgumentResolver {
 		String authorization = request.getHeader("Authorization");
 		if (authorization != null && authorization.startsWith("Bearer ")) {
 			return resolveBearerToken(authorization.substring("Bearer ".length()).trim());
+		}
+		if (!legacyHeaderEnabled) {
+			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "A valid session token is required.");
 		}
 		String header = request.getHeader("X-User-Id");
 		if (header == null || header.isBlank()) {
