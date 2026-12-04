@@ -5,7 +5,7 @@ import QuizPage from "./QuizPage";
 
 import { getCourses } from "../api/courseApi";
 import { getDocuments } from "../api/documentLibraryApi";
-import { getAiStatus, getCourseQuizzes, getQuizAttempts } from "../api/quizApi";
+import { getAiStatus, getCourseQuizzes, getQuizAttempts, submitQuizAttempt } from "../api/quizApi";
 
 vi.mock("../api/courseApi", () => ({ getCourses: vi.fn() }));
 vi.mock("../api/documentLibraryApi", () => ({ getDocuments: vi.fn() }));
@@ -92,5 +92,20 @@ describe("QuizPage regression states", () => {
     fireEvent.change(screen.getByLabelText("Tìm bộ Quiz"), { target: { value: "tích hợp" } });
     await waitFor(() => expect(screen.getByRole("option", { name: "Kiểm thử tích hợp" })).toBeTruthy());
     expect(screen.queryByRole("option", { name: "Kiểm thử đơn vị" })).toBeNull();
+  });
+
+  it("lets a learner write and submit a short answer", async () => {
+    getCourseQuizzes.mockResolvedValue([{ id: 11, title: "Ôn tập", questions: [{ id: 1, questionType: "SHORT_ANSWER", questionText: "Khái niệm?", options: [] }] }]);
+    submitQuizAttempt.mockResolvedValue({ correctCount: 1, questionCount: 1, score: 100, feedback: [{ questionId: 1, correct: true, correctAnswer: "Một khái niệm" }] });
+    render(<MemoryRouter initialEntries={["/quizzes?course=7&quiz=11"]}><QuizPage /></MemoryRouter>);
+    const answer = await screen.findByLabelText("Câu trả lời ngắn");
+    const submit = screen.getByRole("button", { name: "Nộp câu trả lời" });
+    expect(submit.disabled).toBe(true);
+    fireEvent.change(answer, { target: { value: "  " } });
+    expect(submit.disabled).toBe(true);
+    fireEvent.change(answer, { target: { value: "Một khái niệm" } });
+    fireEvent.click(submit);
+    await waitFor(() => expect(submitQuizAttempt).toHaveBeenCalledWith(11, [{ questionId: 1, answerText: "Một khái niệm" }]));
+    expect(await screen.findByText("Đúng rồi")).toBeTruthy();
   });
 });

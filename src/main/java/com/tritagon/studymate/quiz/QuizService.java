@@ -5,7 +5,6 @@ import java.math.RoundingMode;
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.stream.IntStream;
 
@@ -149,12 +148,13 @@ public class QuizService {
 
 	private QuizQuestionResponse response(QuizQuestion question) {
 		return new QuizQuestionResponse(question.id(), question.questionText(), options(question.optionsJson()),
-				question.explanation(), question.position());
+				question.explanation(), question.position(), question.questionType());
 	}
 
 	private QuizQuestion toQuestion(Long quizId, QuizQuestionWriteRequest question, int position) {
-		return new QuizQuestion(null, quizId, question.questionText().trim(), "MULTIPLE_CHOICE",
-				writeOptions(question.options()), question.answerText().trim(), emptyToNull(question.explanation()), position);
+		String type = questionType(question);
+		return new QuizQuestion(null, quizId, question.questionText().trim(), type,
+				"SHORT_ANSWER".equals(type) ? null : writeOptions(question.options()), question.answerText().trim(), emptyToNull(question.explanation()), position);
 	}
 
 	private void validateCreateRequest(QuizCreateRequest request) {
@@ -164,6 +164,11 @@ public class QuizService {
 		for (QuizQuestionWriteRequest question : request.questions()) {
 			if (question == null || question.questionText() == null || question.questionText().isBlank()
 					|| question.answerText() == null || question.answerText().isBlank()) throw badRequest("Every quiz question and answer is required.");
+			String type = questionType(question);
+			if ("SHORT_ANSWER".equals(type)) {
+				if (question.options() != null && !question.options().isEmpty()) throw badRequest("Short-answer questions must not have options.");
+				continue;
+			}
 			if (question.options() == null || question.options().size() < 2 || question.options().stream().anyMatch(option -> option == null || option.isBlank())) {
 				throw badRequest("Every quiz question requires at least two non-empty options.");
 			}
@@ -171,6 +176,12 @@ public class QuizService {
 				throw badRequest("The correct answer must be one of the question options.");
 			}
 		}
+	}
+
+	private String questionType(QuizQuestionWriteRequest question) {
+		String type = question.questionType() == null || question.questionType().isBlank() ? "MULTIPLE_CHOICE" : question.questionType().trim();
+		if (!"MULTIPLE_CHOICE".equals(type) && !"SHORT_ANSWER".equals(type)) throw badRequest("Unsupported quiz question type.");
+		return type;
 	}
 
 	private Map<Long, String> answerMap(List<QuizAnswerWriteRequest> requests, List<QuizQuestion> questions) {
@@ -196,6 +207,7 @@ public class QuizService {
 	}
 
 	private List<String> options(String optionsJson) {
+		if (optionsJson == null) return List.of();
 		try { return objectMapper.readValue(optionsJson, STRING_LIST); }
 		catch (JacksonException exception) { throw new IllegalStateException("Could not read quiz options.", exception); }
 	}

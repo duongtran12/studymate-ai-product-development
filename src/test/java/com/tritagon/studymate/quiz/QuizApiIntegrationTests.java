@@ -115,6 +115,46 @@ class QuizApiIntegrationTests {
 	}
 
 	@Test
+	void shortAnswerCanBeCreatedAndGradedWithExactText() throws Exception {
+		MvcResult created = mockMvc.perform(post("/api/v1/courses/{courseId}/quizzes", COURSE_ID)
+				.header("X-User-Id", OWNER_ID).contentType(MediaType.APPLICATION_JSON).content("""
+					{"title":"Ôn tập khái niệm","questions":[
+					 {"questionType":"SHORT_ANSWER","questionText":"Kiểm thử đơn vị là gì?","answerText":"Kiểm tra một thành phần riêng lẻ","explanation":"So sánh chính xác nội dung, không chấm ngữ nghĩa."}
+					]}
+					"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.questions[0].questionType").value("SHORT_ANSWER"))
+				.andExpect(jsonPath("$.questions[0].options.length()").value(0))
+				.andReturn();
+		long quizId = responseId(created);
+		long questionId = responseQuestionId(created, 0);
+		mockMvc.perform(post("/api/v1/quizzes/{quizId}/attempts", quizId)
+				.header("X-User-Id", OWNER_ID).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"answers\":[{\"questionId\":%d,\"answerText\":\" kiểm tra một thành phần riêng lẻ \"}]}".formatted(questionId)))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.correctCount").value(1));
+		mockMvc.perform(post("/api/v1/quizzes/{quizId}/attempts", quizId)
+				.header("X-User-Id", OWNER_ID).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"answers\":[{\"questionId\":%d,\"answerText\":\"Một module được tách biệt\"}]}".formatted(questionId)))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.correctCount").value(0))
+			.andExpect(jsonPath("$.feedback[0].correctAnswer").value("Kiểm tra một thành phần riêng lẻ"));
+	}
+
+	@Test
+	void rejectsOptionsOnShortAnswerAndUnknownQuestionType() throws Exception {
+		for (String question : new String[] {
+				"{\"questionType\":\"SHORT_ANSWER\",\"questionText\":\"Câu hỏi?\",\"options\":[\"A\"],\"answerText\":\"A\"}",
+				"{\"questionType\":\"ESSAY\",\"questionText\":\"Câu hỏi?\",\"answerText\":\"A\"}"
+		}) {
+			mockMvc.perform(post("/api/v1/courses/{courseId}/quizzes", COURSE_ID)
+					.header("X-User-Id", OWNER_ID).contentType(MediaType.APPLICATION_JSON)
+					.content("{\"title\":\"Invalid\",\"questions\":[" + question + "]}"))
+				.andExpect(status().isBadRequest());
+		}
+	}
+
+	@Test
 	void rejectsForeignCourseAndInvalidQuizPayload() throws Exception {
 		createQuiz(COURSE_ID, OTHER_USER_ID).andExpect(status().isNotFound());
 		mockMvc.perform(post("/api/v1/courses/{courseId}/quizzes", COURSE_ID)
