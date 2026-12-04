@@ -4,6 +4,8 @@ The optional `latency.bench.js` check creates a disposable account and course, g
 
 The generated material and scripted browser actions are **synthetic engineering checks**. A citation to the expected file is only a source-selection signal; no independent reviewer has judged whether its excerpt truly supports the answer. The run does not measure how an unaided person uses the product. It also uses the default lexical path, not a configured external AI service. Consequently, neither a fast run nor a high citation count proves the PRD's 80% accuracy, sub-ten-second final-demo response time, or 90% unaided-use target.
 
+The first recorded run and its raw observations are in [results/2026-12-05-synthetic-browser.md](results/2026-12-05-synthetic-browser.md).
+
 To rerun locally, start PostgreSQL and the Spring Boot backend using the README instructions, install frontend dependencies and Chromium, then run from the repository root:
 
 ```powershell

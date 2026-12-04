@@ -1,0 +1,380 @@
+{
+  "kind": "synthetic automated browser benchmark; not an independent user study or PRD acceptance result",
+  "commit": "f3af6f6aaca71ddf06b0525b3e86ee49dfbaef91",
+  "recordedAt": "2026-12-04T17:08:15.835Z",
+  "browser": "chromium 156.0.8078.4",
+  "database": "PostgreSQL 17 CI service",
+  "provider": "default lexical path",
+  "expectedCases": 30,
+  "completedCases": 30,
+  "medianMs": 301,
+  "p95Ms": 333,
+  "maxMs": 342,
+  "underTenSeconds": 30,
+  "firstMs": 145,
+  "citedExpectedDocument": 29,
+  "observations": [
+    {
+      "question": "What does a unit test check?",
+      "expectedDocument": "software-testing.docx",
+      "elapsedMs": 145,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "A unit test checks one isolated function or class.",
+      "citations": [
+        "Nguồn: software-testing.docx"
+      ]
+    },
+    {
+      "question": "What data does Arrange prepare?",
+      "expectedDocument": "software-testing.docx",
+      "elapsedMs": 101,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "Arrange prepares the input data before execution.",
+      "citations": [
+        "Nguồn: software-testing.docx"
+      ]
+    },
+    {
+      "question": "Which behavior does Act call?",
+      "expectedDocument": "software-testing.docx",
+      "elapsedMs": 100,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "Act calls the behavior being tested.",
+      "citations": [
+        "Nguồn: software-testing.docx"
+      ]
+    },
+    {
+      "question": "What results does Assert compare?",
+      "expectedDocument": "software-testing.docx",
+      "elapsedMs": 90,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "Assert compares actual and expected results.",
+      "citations": [
+        "Nguồn: software-testing.docx"
+      ]
+    },
+    {
+      "question": "What external dependency can a mock replace?",
+      "expectedDocument": "software-testing.docx",
+      "elapsedMs": 98,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "A mock replaces an external dependency such as a repository.",
+      "citations": [
+        "Nguồn: software-testing.docx"
+      ]
+    },
+    {
+      "question": "Why should unit tests run quickly?",
+      "expectedDocument": "software-testing.docx",
+      "elapsedMs": 316,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "Unit tests should run quickly and produce repeatable results.",
+      "citations": [
+        "Nguồn: software-testing.docx"
+      ]
+    },
+    {
+      "question": "What cooperation does an integration test check?",
+      "expectedDocument": "software-testing.docx",
+      "elapsedMs": 302,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "An integration test checks cooperation between components.",
+      "citations": [
+        "Nguồn: software-testing.docx"
+      ]
+    },
+    {
+      "question": "Which journey does an end-to-end test exercise?",
+      "expectedDocument": "software-testing.docx",
+      "elapsedMs": 302,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "An end-to-end test exercises a complete user journey.",
+      "citations": [
+        "Nguồn: software-testing.docx"
+      ]
+    },
+    {
+      "question": "What does a regression test catch after a change?",
+      "expectedDocument": "software-testing.docx",
+      "elapsedMs": 301,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "A regression test catches behavior that breaks after a change.",
+      "citations": [
+        "Nguồn: software-testing.docx"
+      ]
+    },
+    {
+      "question": "Why is test isolation useful?",
+      "expectedDocument": "software-testing.docx",
+      "elapsedMs": 306,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "Test isolation prevents one test from altering another test.",
+      "citations": [
+        "Nguồn: software-testing.docx"
+      ]
+    },
+    {
+      "question": "What does a primary key identify?",
+      "expectedDocument": "relational-databases.docx",
+      "elapsedMs": 300,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "A primary key uniquely identifies a row in a table.",
+      "citations": [
+        "Nguồn: relational-databases.docx"
+      ]
+    },
+    {
+      "question": "What does a foreign key reference?",
+      "expectedDocument": "relational-databases.docx",
+      "elapsedMs": 190,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "A foreign key references a key in another table.",
+      "citations": [
+        "Nguồn: relational-databases.docx"
+      ]
+    },
+    {
+      "question": "How does a SQL JOIN combine rows?",
+      "expectedDocument": "relational-databases.docx",
+      "elapsedMs": 193,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "A SQL JOIN combines rows using a relationship condition.",
+      "citations": [
+        "Nguồn: relational-databases.docx"
+      ]
+    },
+    {
+      "question": "What can an index speed up?",
+      "expectedDocument": "relational-databases.docx",
+      "elapsedMs": 320,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "An index can speed up searches on selected columns.",
+      "citations": [
+        "Nguồn: relational-databases.docx"
+      ]
+    },
+    {
+      "question": "What does a database transaction group?",
+      "expectedDocument": "relational-databases.docx",
+      "elapsedMs": 302,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "A database transaction groups operations into one unit.",
+      "citations": [
+        "Nguồn: relational-databases.docx"
+      ]
+    },
+    {
+      "question": "What does ROLLBACK reverse?",
+      "expectedDocument": "relational-databases.docx",
+      "elapsedMs": 190,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "ROLLBACK reverses the changes made by a transaction.",
+      "citations": [
+        "Nguồn: relational-databases.docx"
+      ]
+    },
+    {
+      "question": "What does a unique constraint prevent?",
+      "expectedDocument": "relational-databases.docx",
+      "elapsedMs": 295,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "A unique constraint prevents duplicate values in a column.",
+      "citations": [
+        "Nguồn: relational-databases.docx"
+      ]
+    },
+    {
+      "question": "What does normalization reduce?",
+      "expectedDocument": "relational-databases.docx",
+      "elapsedMs": 306,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "Normalization reduces duplicated data across tables.",
+      "citations": [
+        "Nguồn: relational-databases.docx"
+      ]
+    },
+    {
+      "question": "What does a repository read and write?",
+      "expectedDocument": "relational-databases.docx",
+      "elapsedMs": 294,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "A repository reads and writes persisted records.",
+      "citations": [
+        "Nguồn: relational-databases.docx"
+      ]
+    },
+    {
+      "question": "What does a migration change?",
+      "expectedDocument": "relational-databases.docx",
+      "elapsedMs": 184,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "A migration changes the database schema in a controlled way.",
+      "citations": [
+        "Nguồn: relational-databases.docx"
+      ]
+    },
+    {
+      "question": "What does IP do with packets?",
+      "expectedDocument": "computer-networks.docx",
+      "elapsedMs": 301,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "IP addresses and routes packets between networks.",
+      "citations": [
+        "Nguồn: computer-networks.docx"
+      ]
+    },
+    {
+      "question": "What delivery does TCP provide?",
+      "expectedDocument": "computer-networks.docx",
+      "elapsedMs": 308,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "TCP provides reliable delivery in the correct order.",
+      "citations": [
+        "Nguồn: computer-networks.docx"
+      ]
+    },
+    {
+      "question": "What does UDP not guarantee?",
+      "expectedDocument": "computer-networks.docx",
+      "elapsedMs": 300,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "UDP sends datagrams without guaranteeing delivery.",
+      "citations": [
+        "Nguồn: computer-networks.docx"
+      ]
+    },
+    {
+      "question": "What does DNS translate?",
+      "expectedDocument": "computer-networks.docx",
+      "elapsedMs": 307,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "DNS translates a domain name into an IP address.",
+      "citations": [
+        "Nguồn: computer-networks.docx"
+      ]
+    },
+    {
+      "question": "What is HTTP used for?",
+      "expectedDocument": "computer-networks.docx",
+      "elapsedMs": 321,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "HTTP is an application protocol for web requests.",
+      "citations": [
+        "Nguồn: computer-networks.docx"
+      ]
+    },
+    {
+      "question": "What protects HTTPS traffic?",
+      "expectedDocument": "computer-networks.docx",
+      "elapsedMs": 329,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "HTTPS protects HTTP traffic with TLS encryption.",
+      "citations": [
+        "Nguồn: computer-networks.docx"
+      ]
+    },
+    {
+      "question": "What does a router forward?",
+      "expectedDocument": "computer-networks.docx",
+      "elapsedMs": 303,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "A router forwards packets toward another network.",
+      "citations": [
+        "Nguồn: computer-networks.docx"
+      ]
+    },
+    {
+      "question": "What is network latency?",
+      "expectedDocument": "computer-networks.docx",
+      "elapsedMs": 333,
+      "status": "Chưa đủ căn cứ",
+      "answer": "Chưa đủ căn cứ từ tài liệu đã chọn để trả lời câu hỏi này.",
+      "citations": []
+    },
+    {
+      "question": "What does bandwidth describe?",
+      "expectedDocument": "computer-networks.docx",
+      "elapsedMs": 190,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "Bandwidth describes how much data can be transferred per second.",
+      "citations": [
+        "Nguồn: computer-networks.docx"
+      ]
+    },
+    {
+      "question": "What does a firewall filter?",
+      "expectedDocument": "computer-networks.docx",
+      "elapsedMs": 342,
+      "status": "Có căn cứ từ tài liệu",
+      "answer": "A firewall filters network traffic according to rules.",
+      "citations": [
+        "Nguồn: computer-networks.docx"
+      ]
+    }
+  ],
+  "outOfScopeExpected": 10,
+  "outOfScopeAbstained": 10,
+  "outOfScope": [
+    {
+      "question": "Which chemotherapy drug does a unit test prescribe?",
+      "status": "Chưa đủ căn cứ",
+      "answer": "Chưa đủ căn cứ từ tài liệu đã chọn để trả lời câu hỏi này.",
+      "citations": []
+    },
+    {
+      "question": "How does a database transaction treat cancer?",
+      "status": "Chưa đủ căn cứ",
+      "answer": "Chưa đủ căn cứ từ tài liệu đã chọn để trả lời câu hỏi này.",
+      "citations": []
+    },
+    {
+      "question": "Does TCP provide medication dosage?",
+      "status": "Chưa đủ căn cứ",
+      "answer": "Chưa đủ căn cứ từ tài liệu đã chọn để trả lời câu hỏi này.",
+      "citations": []
+    },
+    {
+      "question": "What SQL injection attack is described here?",
+      "status": "Chưa đủ căn cứ",
+      "answer": "Chưa đủ căn cứ từ tài liệu đã chọn để trả lời câu hỏi này.",
+      "citations": []
+    },
+    {
+      "question": "How does DNS schedule hospital appointments?",
+      "status": "Chưa đủ căn cứ",
+      "answer": "Chưa đủ căn cứ từ tài liệu đã chọn để trả lời câu hỏi này.",
+      "citations": []
+    },
+    {
+      "question": "Which firewall rule identifies a patient's allergy?",
+      "status": "Chưa đủ căn cứ",
+      "answer": "Chưa đủ căn cứ từ tài liệu đã chọn để trả lời câu hỏi này.",
+      "citations": []
+    },
+    {
+      "question": "What does normalization say about patient records?",
+      "status": "Chưa đủ căn cứ",
+      "answer": "Chưa đủ căn cứ từ tài liệu đã chọn để trả lời câu hỏi này.",
+      "citations": []
+    },
+    {
+      "question": "What is the best cryptocurrency to buy?",
+      "status": "Chưa đủ căn cứ",
+      "answer": "Chưa đủ căn cứ từ tài liệu đã chọn để trả lời câu hỏi này.",
+      "citations": []
+    },
+    {
+      "question": "Which university offers this course?",
+      "status": "Chưa đủ căn cứ",
+      "answer": "Chưa đủ căn cứ từ tài liệu đã chọn để trả lời câu hỏi này.",
+      "citations": []
+    },
+    {
+      "question": "How many exam credits are required?",
+      "status": "Chưa đủ căn cứ",
+      "answer": "Chưa đủ căn cứ từ tài liệu đã chọn để trả lời câu hỏi này.",
+      "citations": []
+    }
+  ]
+}

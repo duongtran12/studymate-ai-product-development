@@ -138,4 +138,5 @@ Lệnh này chạy kiểm thử backend, kiểm thử frontend, ESLint và build
 - [Minh chứng quá trình theo đề cương](docs/PROCESS_AND_GRADING_EVIDENCE.md)
 - [Đánh giá thử độ chính xác trích dẫn](docs/evaluation/GROUNDING_BASELINE.md)
 - [Đo thời gian hỏi đáp trên trình duyệt với dữ liệu mô phỏng](docs/evaluation/SYNTHETIC_BROWSER_BENCHMARK.md)
+- [Kết quả và dữ liệu thô của lần đo trên PostgreSQL](docs/evaluation/results/2026-12-05-synthetic-browser.md)
 - [Cấu hình dịch vụ AI](docs/AI_PROVIDER_SETUP.md)
