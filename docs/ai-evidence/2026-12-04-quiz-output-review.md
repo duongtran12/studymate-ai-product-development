@@ -17,6 +17,6 @@ The revised prompt requests `sourceDocumentId` and `sourceQuote` for each genera
 
 ## Verification
 
-`AiQuizGenerationServiceTests` uses a simulated provider response over one known source chunk. It accepts a matching quote and rejects an invented quote or answer absent from the quote. `QuizPage.test.jsx` checks that the quote is visible before saving, remains in the saved explanation and blocks an edited answer without source support. The full local run passed 79 backend and 56 frontend tests, with frontend lint and build passing.
+`AiQuizGenerationServiceTests` uses a simulated provider response over one known source chunk. It accepts a matching quote and rejects an invented quote or answer absent from the quote. `QuizPage.test.jsx` checks that the quote is visible before saving, remains in the saved explanation and blocks an edited answer without source support. The final full local run passed 80 backend and 56 frontend tests, with frontend lint and build passing. A Quiz API regression test also checks that duplicate submissions of the same question are rejected even if the first answer is empty.
 
 A live provider call and review by another group member remain unrecorded. When a key is available, record the provider/model, document, raw draft, reviewed correction and outcome without committing the key or private source material.

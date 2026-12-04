@@ -115,6 +115,17 @@ class QuizApiIntegrationTests {
 	}
 
 	@Test
+	void rejectsDuplicateAnswerEvenWhenFirstAnswerIsEmpty() throws Exception {
+		MvcResult created = createQuiz(COURSE_ID, OWNER_ID).andExpect(status().isCreated()).andReturn();
+		long questionId = responseQuestionId(created, 0);
+		mockMvc.perform(post("/api/v1/quizzes/{quizId}/attempts", responseId(created))
+				.header("X-User-Id", OWNER_ID).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"answers\":[{\"questionId\":%d,\"answerText\":\"\"},{\"questionId\":%d,\"answerText\":\"Unit test\"}]}".formatted(questionId, questionId)))
+			.andExpect(status().isBadRequest());
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM quiz_attempts", Integer.class)).isZero();
+	}
+
+	@Test
 	void shortAnswerCanBeCreatedAndGradedWithExactText() throws Exception {
 		MvcResult created = mockMvc.perform(post("/api/v1/courses/{courseId}/quizzes", COURSE_ID)
 				.header("X-User-Id", OWNER_ID).contentType(MediaType.APPLICATION_JSON).content("""

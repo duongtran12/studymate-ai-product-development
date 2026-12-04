@@ -189,7 +189,8 @@ public class QuizService {
 		for (QuizAnswerWriteRequest answer : requests) {
 			if (answer == null || answer.questionId() == null) throw badRequest("Every submitted answer requires a question ID.");
 			if (questions.stream().noneMatch(question -> question.id().equals(answer.questionId()))) throw badRequest("Answer does not belong to this quiz.");
-			if (answers.put(answer.questionId(), emptyToNull(answer.answerText())) != null) throw badRequest("Each quiz question may be answered once.");
+			if (answers.containsKey(answer.questionId())) throw badRequest("Each quiz question may be answered once.");
+			answers.put(answer.questionId(), emptyToNull(answer.answerText()));
 		}
 		return answers;
 	}
