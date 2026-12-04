@@ -84,7 +84,7 @@ jobs:
 
   browser-postgres:
     name: Browser journey on PostgreSQL
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:17-alpine
