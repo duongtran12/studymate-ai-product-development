@@ -5,7 +5,7 @@ import QuizPage from "./QuizPage";
 
 import { getCourses } from "../api/courseApi";
 import { getDocuments } from "../api/documentLibraryApi";
-import { getAiStatus, getCourseQuizzes, getQuizAttempts, submitQuizAttempt } from "../api/quizApi";
+import { createQuiz, generateQuiz, getAiStatus, getCourseQuizzes, getQuizAttempts, submitQuizAttempt } from "../api/quizApi";
 
 vi.mock("../api/courseApi", () => ({ getCourses: vi.fn() }));
 vi.mock("../api/documentLibraryApi", () => ({ getDocuments: vi.fn() }));
@@ -107,5 +107,21 @@ describe("QuizPage regression states", () => {
     fireEvent.click(submit);
     await waitFor(() => expect(submitQuizAttempt).toHaveBeenCalledWith(11, [{ questionId: 1, answerText: "Một khái niệm" }]));
     expect(await screen.findByText("Đúng rồi")).toBeTruthy();
+  });
+
+  it("shows the AI source quote before saving and retains it in the explanation", async () => {
+    getDocuments.mockResolvedValue([{ id: 8, fileName: "notes.pdf", processingStatus: "READY" }]);
+    getAiStatus.mockResolvedValue({ ready: true, message: "AI sẵn sàng" });
+    generateQuiz.mockResolvedValue({ title: "Ôn tập tự động", documentIds: [8], questions: [{ questionText: "Kiểm thử gì?", options: ["Unit test", "Integration", "System", "UI"], answerText: "Unit test", explanation: "Giải thích", sourceDocumentId: 8, sourceQuote: "Unit test kiểm tra một thành phần riêng lẻ." }] });
+    createQuiz.mockResolvedValue({ id: 15, title: "Ôn tập tự động", questions: [{ id: 30, questionText: "Kiểm thử gì?", options: ["Unit test", "Integration", "System", "UI"] }] });
+    renderQuiz(<QuizPage />);
+    fireEvent.click(await screen.findByRole("checkbox", { name: "notes.pdf" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tạo quiz từ tài liệu" }));
+    expect(await screen.findByText(/Unit test kiểm tra một thành phần riêng lẻ/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Lưu Quiz" }));
+    await waitFor(() => expect(createQuiz).toHaveBeenCalled());
+    const saved = createQuiz.mock.calls[0][1];
+    expect(saved.questions[0].explanation).toContain("Trích tài liệu #8: “Unit test kiểm tra một thành phần riêng lẻ.”");
+    expect(saved.questions[0].sourceQuote).toBeUndefined();
   });
 });

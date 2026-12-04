@@ -35,7 +35,7 @@ public class QuizController {
 	}
 
 	@PostMapping("/courses/{courseId}/quizzes/generate")
-	public QuizCreateRequest generate(@CurrentUserId Long userId, @PathVariable Long courseId,
+	public AiQuizDraftResponse generate(@CurrentUserId Long userId, @PathVariable Long courseId,
 			@RequestBody QuizGenerateRequest request) {
 		return generationService.generate(userId, courseId, request);
 	}

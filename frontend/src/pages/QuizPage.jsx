@@ -128,7 +128,11 @@ export default function QuizPage({ quiz, loading = false, error = "", onRetry })
     if (!generatedDraft || submitting) return;
     setSubmitting(true); setGenerationError("");
     try {
-      const created = await createQuiz(courseId, generatedDraft);
+      const reviewedQuiz = { ...generatedDraft, questions: generatedDraft.questions.map(({ sourceQuote, sourceDocumentId, ...question }) => ({
+        ...question,
+        explanation: [question.explanation?.trim(), `Trích tài liệu #${sourceDocumentId}: “${sourceQuote}”`].filter(Boolean).join("\n\n"),
+      })) };
+      const created = await createQuiz(courseId, reviewedQuiz);
       setQuizzes((current) => [created, ...current]); setQuizId(String(created.id)); setGeneratedDraft(null); setSourceDocumentIds([]);
     } catch (requestFailure) { setGenerationError(getUserErrorMessage(requestFailure)); }
     finally { setSubmitting(false); }
@@ -226,7 +230,7 @@ function AiQuizGenerator({ aiStatus, documents, documentsLoading, options, selec
 }
 
 function AiQuizPreview({ draft, busy, error, onCancel, onOptionChange, onQuestionChange, onSave }) {
-  return <section className="ai-quiz-preview"><p className="eyebrow">Bản nháp AI</p><h2>Xem và chỉnh sửa trước khi lưu</h2>{error && <p className="form-error">{error}</p>}{draft.questions.map((question, questionIndex) => <article key={questionIndex}><label>Câu {questionIndex + 1}<textarea value={question.questionText} onChange={(event) => onQuestionChange(questionIndex, "questionText", event.target.value)} rows="2" /></label>{question.options.map((option, optionIndex) => <label key={optionIndex}>Lựa chọn {optionIndex + 1}<input value={option} onChange={(event) => onOptionChange(questionIndex, optionIndex, event.target.value)} /></label>)}<label>Đáp án đúng<input value={question.answerText} onChange={(event) => onQuestionChange(questionIndex, "answerText", event.target.value)} /></label><label>Giải thích<textarea value={question.explanation ?? ""} onChange={(event) => onQuestionChange(questionIndex, "explanation", event.target.value)} rows="2" /></label></article>)}<div className="quiz-actions"><button className="secondary-button" type="button" disabled={busy} onClick={onCancel}>Hủy bản nháp</button><button className="primary-button" type="button" disabled={busy} onClick={onSave}>{busy ? "Đang lưu…" : "Lưu Quiz"}</button></div></section>;
+  return <section className="ai-quiz-preview"><p className="eyebrow">Bản nháp AI</p><h2>Xem và chỉnh sửa trước khi lưu</h2><p>Đối chiếu từng câu hỏi và đáp án với đoạn trích. Đoạn trích được giữ trong phần giải thích khi lưu.</p>{error && <p className="form-error">{error}</p>}{draft.questions.map((question, questionIndex) => <article key={questionIndex}><label>Câu {questionIndex + 1}<textarea value={question.questionText} onChange={(event) => onQuestionChange(questionIndex, "questionText", event.target.value)} rows="2" /></label>{question.options.map((option, optionIndex) => <label key={optionIndex}>Lựa chọn {optionIndex + 1}<input value={option} onChange={(event) => onOptionChange(questionIndex, optionIndex, event.target.value)} /></label>)}<label>Đáp án đúng<input value={question.answerText} onChange={(event) => onQuestionChange(questionIndex, "answerText", event.target.value)} /></label><blockquote className="ai-source-quote">Tài liệu #{question.sourceDocumentId}: “{question.sourceQuote}”</blockquote><label>Giải thích<textarea value={question.explanation ?? ""} onChange={(event) => onQuestionChange(questionIndex, "explanation", event.target.value)} rows="2" /></label></article>)}<div className="quiz-actions"><button className="secondary-button" type="button" disabled={busy} onClick={onCancel}>Hủy bản nháp</button><button className="primary-button" type="button" disabled={busy} onClick={onSave}>{busy ? "Đang lưu…" : "Lưu Quiz"}</button></div></section>;
 }
 
 function QuizHistory({ attempts, loading, error, onRetry }) {

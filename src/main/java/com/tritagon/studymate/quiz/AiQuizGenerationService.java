@@ -1,7 +1,9 @@
 package com.tritagon.studymate.quiz;
 
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -35,7 +37,7 @@ public class AiQuizGenerationService {
 		this.documentChunkRepository = documentChunkRepository; this.aiProvider = aiProvider; this.objectMapper = objectMapper;
 	}
 
-	public QuizCreateRequest generate(Long userId, Long courseId, QuizGenerateRequest request) {
+	public AiQuizDraftResponse generate(Long userId, Long courseId, QuizGenerateRequest request) {
 		courseAccessService.requireOwnedCourse(userId, courseId);
 		if (request == null || request.documentIds() == null || request.documentIds().isEmpty()) throw badRequest("Choose at least one ready document.");
 		int count = request.questionCount() == null ? 3 : request.questionCount();
@@ -43,15 +45,20 @@ public class AiQuizGenerationService {
 		String difficulty = request.difficulty() == null ? "MEDIUM" : request.difficulty().trim().toUpperCase(Locale.ROOT);
 		if (!List.of("EASY", "MEDIUM", "HARD").contains(difficulty)) throw badRequest("Difficulty must be EASY, MEDIUM, or HARD.");
 		List<Long> ids = request.documentIds().stream().distinct().toList();
-		String context = ids.stream().map(id -> context(courseId, id)).reduce((left, right) -> left + "\n\n" + right).orElse("");
-		if (context.isBlank()) throw badRequest("No usable document content was found.");
-		String prompt = "Create exactly " + count + " Vietnamese multiple-choice questions at " + difficulty + " difficulty from this context. Return only a JSON array. Each item must contain questionText, options (exactly 4 strings), answerText, explanation. Every answer must be supported by the context.\n\n" + context;
+		Map<Long, String> sources = new LinkedHashMap<>();
+		for (Long id : ids) sources.put(id, context(courseId, id));
+		if (sources.values().stream().allMatch(String::isBlank)) throw badRequest("No usable document content was found.");
+		String context = sources.entrySet().stream().map(entry -> "[Document ID " + entry.getKey() + "]\n" + entry.getValue())
+				.reduce((left, right) -> left + "\n\n" + right).orElse("");
+		String prompt = "Create exactly " + count + " Vietnamese multiple-choice questions at " + difficulty
+				+ " difficulty from this context. Return only a JSON array. Each item must contain questionText, options (exactly 4 strings), answerText, explanation, sourceDocumentId, sourceQuote. "
+				+ "sourceQuote must be copied verbatim from that document and include the correct answer verbatim. Do not invent facts.\n\n" + context;
 		String generated = aiProvider.flatMap(provider -> provider.complete("You are a careful educational quiz generator. Output valid JSON only.", prompt))
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "AI quiz generation is not configured."));
 		try {
-			List<QuizQuestionWriteRequest> questions = objectMapper.readValue(stripFence(generated), new TypeReference<>() { });
-			validateGeneratedQuestions(questions, count);
-			return new QuizCreateRequest("Ôn tập tự động", questions, ids);
+			List<AiQuizQuestionDraft> questions = objectMapper.readValue(stripFence(generated), new TypeReference<>() { });
+			validateGeneratedQuestions(questions, count, sources);
+			return new AiQuizDraftResponse("Ôn tập tự động", questions, ids);
 		} catch (JacksonException exception) { throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "AI returned an invalid quiz format."); }
 	}
 
@@ -62,14 +69,14 @@ public class AiQuizGenerationService {
 		return documentChunkRepository.findTop3ByDocumentIdOrderByChunkIndexAsc(documentId).stream().map(chunk -> chunk.content()).reduce((left, right) -> left + "\n" + right).orElse("");
 	}
 
-	private void validateGeneratedQuestions(List<QuizQuestionWriteRequest> questions, int requestedCount) {
+	private void validateGeneratedQuestions(List<AiQuizQuestionDraft> questions, int requestedCount, Map<Long, String> sources) {
 		if (questions == null || questions.size() != requestedCount) throw invalidAiOutput("AI did not return the requested number of questions.");
 		Set<String> uniqueQuestions = questions.stream().map(question -> question == null ? "" : normalize(question.questionText()))
 				.collect(Collectors.toSet());
 		if (uniqueQuestions.contains("") || uniqueQuestions.size() != questions.size()) {
 			throw invalidAiOutput("AI returned blank or duplicate questions.");
 		}
-		for (QuizQuestionWriteRequest question : questions) {
+		for (AiQuizQuestionDraft question : questions) {
 			if (question.options() == null || question.options().size() != 4 || normalize(question.answerText()).isBlank()) {
 				throw invalidAiOutput("Every generated question must have four options and an answer.");
 			}
@@ -78,8 +85,17 @@ public class AiQuizGenerationService {
 			if (!options.contains(normalize(question.answerText()))) {
 				throw invalidAiOutput("A generated answer must match one of its options.");
 			}
+			String source = sources.get(question.sourceDocumentId());
+			String quote = normalizeWhitespace(question.sourceQuote());
+			if (source == null || quote.length() < 15 || quote.length() > 400
+					|| !normalizeWhitespace(source).contains(quote)
+					|| !quote.contains(normalizeWhitespace(question.answerText()))) {
+				throw invalidAiOutput("A generated answer needs an exact quote from its selected document.");
+			}
 		}
 	}
+
+	private String normalizeWhitespace(String value) { return value == null ? "" : value.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT); }
 
 	private String normalize(String value) { return value == null ? "" : value.trim().toLowerCase(Locale.ROOT); }
 	private String stripFence(String value) { return value.replaceFirst("^```(?:json)?\\s*", "").replaceFirst("\\s*```$", "").trim(); }
