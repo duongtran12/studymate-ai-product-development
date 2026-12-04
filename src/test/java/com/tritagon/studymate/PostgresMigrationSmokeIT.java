@@ -19,9 +19,9 @@ class PostgresMigrationSmokeIT {
 	void startsAgainstPostgresAndAppliesAllMigrations() {
 		assertThat(jdbc.queryForObject("SELECT version()", String.class)).contains("PostgreSQL");
 		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM flyway_schema_history WHERE success = true", Integer.class))
-				.isGreaterThanOrEqualTo(7);
+				.isGreaterThanOrEqualTo(8);
 		for (String table : new String[] { "users", "courses", "documents", "study_sessions", "quizzes",
-				"auth_sessions", "document_chunks" }) {
+				"auth_sessions", "document_chunks", "document_file_deletions" }) {
 			assertThat(jdbc.queryForObject("SELECT to_regclass(?)::text", String.class, "public." + table))
 					.as("table %s", table)
 					.contains(table);
