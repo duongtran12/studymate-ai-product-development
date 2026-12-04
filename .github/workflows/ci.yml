@@ -20,10 +20,8 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Allow Maven wrapper to run on Linux
-        run: chmod +x mvnw
       - name: Run backend test suite
-        run: bash ./mvnw --batch-mode --no-transfer-progress test
+        run: mvn --batch-mode --no-transfer-progress test
 
   backend-postgres:
     name: PostgreSQL migration smoke test
@@ -56,7 +54,7 @@ jobs:
           java-version: '21'
           cache: maven
       - name: Run migration and learning journey on PostgreSQL
-        run: bash ./mvnw --batch-mode --no-transfer-progress -Dtest=PostgresMigrationSmokeIT,PostgresCoreLearningJourneyIT test
+        run: mvn --batch-mode --no-transfer-progress -Dtest=PostgresMigrationSmokeIT,PostgresCoreLearningJourneyIT test
 
   frontend:
     name: Frontend quality
