@@ -9,6 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.io.ByteArrayOutputStream;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.junit.jupiter.api.Test;
@@ -55,10 +57,22 @@ class PostgresCoreLearningJourneyIT {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("{\"courseId\":%d,\"title\":\"Ôn unit test\",\"documentIds\":[%d]}".formatted(courseId, documentId)))
 			.andExpect(status().isCreated()).andReturn());
+		List<Long> responseTimesMs = new ArrayList<>();
+		for (int sample = 0; sample < 20; sample++) {
+			long started = System.nanoTime();
+			mockMvc.perform(post("/api/v1/study-sessions/{sessionId}/messages", sessionId).header("Authorization", auth)
+					.contentType(MediaType.APPLICATION_JSON).content("{\"question\":\"Unit testing kiểm tra điều gì?\"}"))
+				.andExpect(status().isCreated()).andExpect(jsonPath("$.assistantMessage.groundingStatus").value("SUPPORTED"))
+				.andExpect(jsonPath("$.assistantMessage.citations[0].documentId").value(documentId));
+			responseTimesMs.add((System.nanoTime() - started) / 1_000_000);
+		}
+		responseTimesMs.sort(Long::compareTo);
+		System.out.printf("POSTGRES_QA_LATENCY samples=20 p50_ms=%d p95_ms=%d max_ms=%d%n",
+				responseTimesMs.get(9), responseTimesMs.get(18), responseTimesMs.get(19));
 		mockMvc.perform(post("/api/v1/study-sessions/{sessionId}/messages", sessionId).header("Authorization", auth)
-				.contentType(MediaType.APPLICATION_JSON).content("{\"question\":\"Unit testing kiểm tra điều gì?\"}"))
-			.andExpect(status().isCreated()).andExpect(jsonPath("$.assistantMessage.groundingStatus").value("SUPPORTED"))
-			.andExpect(jsonPath("$.assistantMessage.citations[0].documentId").value(documentId));
+				.contentType(MediaType.APPLICATION_JSON).content("{\"question\":\"Kiểm thử trong y tế dùng thuốc nào?\"}"))
+			.andExpect(status().isCreated()).andExpect(jsonPath("$.assistantMessage.groundingStatus").value("INSUFFICIENT_CONTEXT"))
+			.andExpect(jsonPath("$.assistantMessage.citations.length()").value(0));
 		MvcResult quiz = mockMvc.perform(post("/api/v1/courses/{courseId}/quizzes", courseId).header("Authorization", auth)
 				.contentType(MediaType.APPLICATION_JSON).content("""
 					{"title":"Ôn unit testing","documentIds":[%d],"questions":[
