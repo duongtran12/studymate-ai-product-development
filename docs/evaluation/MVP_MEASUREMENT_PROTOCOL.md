@@ -1,6 +1,6 @@
 # MVP measurement plan
 
-Updated: 2026-12-04. This is a procedure for evaluating the three numeric goals in `docs/PRD.md`, not a claim that the goals have been achieved. Use the exact commit being assessed and retain the raw observations. The current twelve-case synthetic grounding test is an engineering regression fixture, not an independent product evaluation.
+Updated: 2026-12-04. This is a procedure for evaluating the three numeric goals in `docs/PRD.md`, not a claim that the goals have been achieved. Use the exact commit being assessed and retain the raw observations. The current thirteen-case synthetic grounding test is an engineering regression fixture, not an independent product evaluation.
 
 ## Prepare a run
 
@@ -8,7 +8,7 @@ Record the Git commit, backend/frontend version, PostgreSQL version, AI provider
 
 ## Correctly sourced answers: target at least 80%
 
-Prepare at least 30 distinct, answerable questions across at least three course documents and topics. Include straightforward, paraphrased, short and Vietnamese/English questions. Separately prepare at least 10 out-of-scope questions. For each answerable question, record: question, selected documents, expected passage, returned answer, returned citation, and reviewer judgment. Count a case as correct only when the answer addresses the question and the cited passage directly supports it. Report `correctly answered and cited / all answerable questions` as a percentage, plus `unsupported claims / out-of-scope questions` separately. Resolve disagreements between two reviewers with a written decision. The twelve-case fixture must not be reused as the only evaluation set.
+Prepare at least 30 distinct, answerable questions across at least three course documents and topics. Include straightforward, paraphrased, short and Vietnamese/English questions. Separately prepare at least 10 out-of-scope questions. For each answerable question, record: question, selected documents, expected passage, returned answer, returned citation, and reviewer judgment. Count a case as correct only when the answer addresses the question and the cited passage directly supports it. Report `correctly answered and cited / all answerable questions` as a percentage, plus `unsupported claims / out-of-scope questions` separately. Resolve disagreements between two reviewers with a written decision. The thirteen-case fixture must not be reused as the only evaluation set.
 
 ## Response time: target under 10 seconds for an ordinary question
 
