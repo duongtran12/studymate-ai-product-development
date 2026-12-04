@@ -11,8 +11,8 @@ A requirement is complete only when implementation, automated verification and a
 ### FR-01 — Account and access control
 
 - User stories: US-01, US-02.
-- Implementation: registration, login, logout, Bearer session resolution, protected API boundaries, profile editing and secure password change with session invalidation.
-- Verification: auth/profile service tests; core learning journey registers a user and uses the returned Bearer token.
+- Implementation: registration, login, logout, Bearer session resolution, protected API boundaries, profile editing and secure password change with session invalidation. Registration and password change are atomic across account and session updates; malformed or overlong email addresses are rejected before storage.
+- Verification: auth/profile service tests; core learning journey registers a user and uses the returned Bearer token. Integration checks inject session-storage failures and confirm that user creation and password changes roll back together.
 - Status: **Complete for Bearer-token access**. The legacy `X-User-Id` fallback is disabled by default and enabled only by the isolated test profile; deployed environments must keep it disabled.
 
 ### FR-02 — Course document management
