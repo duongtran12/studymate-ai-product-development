@@ -47,12 +47,15 @@ class CourseDocumentServiceTests {
 	@Mock
 	private DocumentChunkRepository documentChunkRepository;
 
+	@Mock
+	private DocumentFileDeletionService fileDeletionService;
+
 	private CourseDocumentService service;
 
 	@BeforeEach
 	void setUp() {
 		service = new CourseDocumentService(courseAccessService, documentRepository, storage, documentUploadValidator,
-				documentIngestionService, documentChunkRepository);
+				documentIngestionService, documentChunkRepository, fileDeletionService);
 	}
 
 	@Test
@@ -137,8 +140,22 @@ class CourseDocumentServiceTests {
 		service.delete(OWNER_ID, COURSE_ID, DOCUMENT_ID);
 
 		verify(courseAccessService).requireOwnedCourse(OWNER_ID, COURSE_ID);
-		verify(storage).delete(document.storagePath());
 		verify(documentRepository).delete(document);
+		verify(fileDeletionService).queueAfterCommit(java.util.List.of(document.storagePath()));
+		verifyNoInteractions(storage);
+	}
+
+	@Test
+	void databaseDeleteFailureKeepsStoredDocumentFile() {
+		CourseDocument document = document();
+		when(documentRepository.findByIdAndCourseId(DOCUMENT_ID, COURSE_ID)).thenReturn(Optional.of(document));
+		doThrow(new IllegalStateException("Database unavailable")).when(documentRepository).delete(document);
+
+		assertThatThrownBy(() -> service.delete(OWNER_ID, COURSE_ID, DOCUMENT_ID))
+				.isInstanceOf(IllegalStateException.class)
+				.hasMessageContaining("Database unavailable");
+		verifyNoInteractions(storage);
+		verifyNoInteractions(fileDeletionService);
 	}
 
 	private MockMultipartFile pdf() {

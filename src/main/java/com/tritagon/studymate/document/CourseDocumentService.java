@@ -18,16 +18,19 @@ public class CourseDocumentService {
 	private final DocumentUploadValidator documentUploadValidator;
 	private final DocumentIngestionService documentIngestionService;
 	private final DocumentChunkRepository documentChunkRepository;
+	private final DocumentFileDeletionService fileDeletionService;
 
 	public CourseDocumentService(CourseAccessService courseAccessService, CourseDocumentRepository documentRepository,
 			LocalDocumentStorage storage, DocumentUploadValidator documentUploadValidator,
-			DocumentIngestionService documentIngestionService, DocumentChunkRepository documentChunkRepository) {
+			DocumentIngestionService documentIngestionService, DocumentChunkRepository documentChunkRepository,
+			DocumentFileDeletionService fileDeletionService) {
 		this.courseAccessService = courseAccessService;
 		this.documentRepository = documentRepository;
 		this.storage = storage;
 		this.documentUploadValidator = documentUploadValidator;
 		this.documentIngestionService = documentIngestionService;
 		this.documentChunkRepository = documentChunkRepository;
+		this.fileDeletionService = fileDeletionService;
 	}
 
 	public List<CourseDocumentResponse> list(Long ownerId, Long courseId) {
@@ -107,8 +110,8 @@ public class CourseDocumentService {
 	public void delete(Long ownerId, Long courseId, Long documentId) {
 		ensureOwnedCourse(ownerId, courseId);
 		CourseDocument document = findDocument(courseId, documentId);
-		storage.delete(document.storagePath());
 		documentRepository.delete(document);
+		fileDeletionService.queueAfterCommit(List.of(document.storagePath()));
 	}
 
 	private void ensureOwnedCourse(Long ownerId, Long courseId) {

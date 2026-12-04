@@ -5,9 +5,13 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.tritagon.studymate.user.UserAccountRepository;
+import com.tritagon.studymate.document.CourseDocument;
+import com.tritagon.studymate.document.CourseDocumentRepository;
+import com.tritagon.studymate.document.DocumentFileDeletionService;
 
 @Service
 public class CourseService {
@@ -16,13 +20,18 @@ public class CourseService {
 	private final UserAccountRepository userAccountRepository;
 	private final CourseAccessService courseAccessService;
 	private final CourseLearningGoalRepository learningGoalRepository;
+	private final CourseDocumentRepository documentRepository;
+	private final DocumentFileDeletionService fileDeletionService;
 
 	public CourseService(CourseRepository courseRepository, UserAccountRepository userAccountRepository,
-			CourseAccessService courseAccessService, CourseLearningGoalRepository learningGoalRepository) {
+			CourseAccessService courseAccessService, CourseLearningGoalRepository learningGoalRepository,
+			CourseDocumentRepository documentRepository, DocumentFileDeletionService fileDeletionService) {
 		this.courseRepository = courseRepository;
 		this.userAccountRepository = userAccountRepository;
 		this.courseAccessService = courseAccessService;
 		this.learningGoalRepository = learningGoalRepository;
+		this.documentRepository = documentRepository;
+		this.fileDeletionService = fileDeletionService;
 	}
 
 	public List<CourseResponse> list(Long ownerId) {
@@ -50,8 +59,13 @@ public class CourseService {
 		return CourseResponse.from(saved);
 	}
 
+	@Transactional
 	public void delete(Long ownerId, Long courseId) {
-		courseRepository.delete(courseAccessService.requireOwnedCourse(ownerId, courseId));
+		Course course = courseAccessService.requireOwnedCourse(ownerId, courseId);
+		List<String> storagePaths = documentRepository.findAllByCourseIdOrderByCreatedAtDesc(courseId).stream()
+				.map(CourseDocument::storagePath).toList();
+		courseRepository.delete(course);
+		fileDeletionService.queueAfterCommit(storagePaths);
 	}
 
 	public CourseLearningGoalResponse getLearningGoal(Long ownerId, Long courseId) {

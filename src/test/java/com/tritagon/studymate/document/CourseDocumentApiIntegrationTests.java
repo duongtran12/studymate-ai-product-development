@@ -13,6 +13,7 @@ import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
+import java.util.List;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,6 +28,8 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 
@@ -46,6 +49,12 @@ class CourseDocumentApiIntegrationTests {
 
 	@Autowired
 	private JdbcTemplate jdbc;
+
+	@Autowired
+	private DocumentFileDeletionService fileDeletionService;
+
+	@Autowired
+	private PlatformTransactionManager transactionManager;
 
 	@DynamicPropertySource
 	static void storageProperties(DynamicPropertyRegistry registry) {
@@ -129,6 +138,83 @@ class CourseDocumentApiIntegrationTests {
 
 		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM documents", Integer.class)).isZero();
 		assertThat(storedFile).doesNotExist();
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM document_file_deletions", Integer.class)).isZero();
+	}
+
+	@Test
+	void deletingCourseAlsoRemovesItsDocumentFile() throws Exception {
+		MockMultipartFile file = new MockMultipartFile("file", "course-notes.docx",
+				"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+				docx("This course document should be removed with its course."));
+		MvcResult uploadResult = mockMvc.perform(multipart("/api/v1/courses/{courseId}/documents", COURSE_ID)
+				.file(file).header("X-User-Id", OWNER_ID))
+				.andExpect(status().isCreated()).andReturn();
+		long documentId = ((Number) com.jayway.jsonpath.JsonPath.read(
+				uploadResult.getResponse().getContentAsString(), "$.id")).longValue();
+		String storagePath = jdbc.queryForObject("SELECT storage_path FROM documents WHERE id = ?", String.class, documentId);
+		Path storedFile = STORAGE_ROOT.resolve(storagePath);
+		assertThat(storedFile).exists();
+
+		mockMvc.perform(delete("/api/v1/courses/{courseId}", COURSE_ID).header("X-User-Id", OWNER_ID))
+				.andExpect(status().isNoContent());
+
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM documents WHERE id = ?", Integer.class, documentId)).isZero();
+		assertThat(storedFile).doesNotExist();
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM document_file_deletions", Integer.class)).isZero();
+	}
+
+	@Test
+	void failedFileCleanupIsRetriedAfterDatabaseDeletion() throws Exception {
+		MockMultipartFile file = new MockMultipartFile("file", "retry.docx",
+				"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+				docx("A stored document used to test file cleanup retries."));
+		MvcResult uploadResult = mockMvc.perform(multipart("/api/v1/courses/{courseId}/documents", COURSE_ID)
+				.file(file).header("X-User-Id", OWNER_ID))
+				.andExpect(status().isCreated()).andReturn();
+		long documentId = ((Number) com.jayway.jsonpath.JsonPath.read(
+				uploadResult.getResponse().getContentAsString(), "$.id")).longValue();
+		String storagePath = jdbc.queryForObject("SELECT storage_path FROM documents WHERE id = ?", String.class, documentId);
+		Path storedFile = STORAGE_ROOT.resolve(storagePath);
+		Files.delete(storedFile);
+		Files.createDirectory(storedFile);
+		Path blocker = storedFile.resolve("blocker.txt");
+		Files.writeString(blocker, "keep directory nonempty");
+
+		mockMvc.perform(delete("/api/v1/courses/{courseId}/documents/{documentId}", COURSE_ID, documentId)
+				.header("X-User-Id", OWNER_ID))
+				.andExpect(status().isNoContent());
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM documents WHERE id = ?", Integer.class, documentId)).isZero();
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM document_file_deletions", Integer.class)).isEqualTo(1);
+		assertThat(storedFile).exists();
+
+		Files.delete(blocker);
+		fileDeletionService.retryPending();
+		assertThat(storedFile).doesNotExist();
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM document_file_deletions", Integer.class)).isZero();
+	}
+
+	@Test
+	void rolledBackDocumentDeletionKeepsFileAndMetadata() throws Exception {
+		MockMultipartFile file = new MockMultipartFile("file", "rollback.docx",
+				"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+				docx("A document that must remain after a rolled-back delete."));
+		MvcResult uploadResult = mockMvc.perform(multipart("/api/v1/courses/{courseId}/documents", COURSE_ID)
+				.file(file).header("X-User-Id", OWNER_ID))
+				.andExpect(status().isCreated()).andReturn();
+		long documentId = ((Number) com.jayway.jsonpath.JsonPath.read(
+				uploadResult.getResponse().getContentAsString(), "$.id")).longValue();
+		String storagePath = jdbc.queryForObject("SELECT storage_path FROM documents WHERE id = ?", String.class, documentId);
+		Path storedFile = STORAGE_ROOT.resolve(storagePath);
+
+		new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+			jdbc.update("DELETE FROM documents WHERE id = ?", documentId);
+			fileDeletionService.queueAfterCommit(List.of(storagePath));
+			status.setRollbackOnly();
+		});
+
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM documents WHERE id = ?", Integer.class, documentId)).isEqualTo(1);
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM document_file_deletions", Integer.class)).isZero();
+		assertThat(storedFile).exists();
 	}
 
 	@Test

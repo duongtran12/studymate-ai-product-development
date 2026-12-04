@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import java.time.OffsetDateTime;
 import java.util.Optional;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.tritagon.studymate.user.UserAccountRepository;
+import com.tritagon.studymate.document.CourseDocument;
+import com.tritagon.studymate.document.CourseDocumentRepository;
+import com.tritagon.studymate.document.DocumentFileDeletionService;
 
 @ExtendWith(MockitoExtension.class)
 class CourseServiceTests {
@@ -39,11 +43,18 @@ class CourseServiceTests {
 	@Mock
 	private CourseLearningGoalRepository learningGoalRepository;
 
+	@Mock
+	private CourseDocumentRepository documentRepository;
+
+	@Mock
+	private DocumentFileDeletionService fileDeletionService;
+
 	private CourseService service;
 
 	@BeforeEach
 	void setUp() {
-		service = new CourseService(courseRepository, userAccountRepository, courseAccessService, learningGoalRepository);
+		service = new CourseService(courseRepository, userAccountRepository, courseAccessService, learningGoalRepository,
+				documentRepository, fileDeletionService);
 	}
 
 	@Test
@@ -111,6 +122,22 @@ class CourseServiceTests {
 		service.delete(OWNER_ID, COURSE_ID);
 
 		verify(courseRepository).delete(owned);
+		verify(fileDeletionService).queueAfterCommit(List.of());
+	}
+
+	@Test
+	void deletingCourseQueuesItsDocumentFiles() {
+		Course owned = course(COURSE_ID, OWNER_ID, "Testing");
+		OffsetDateTime now = OffsetDateTime.now();
+		CourseDocument document = new CourseDocument(31L, COURSE_ID, "notes.pdf", "course-21/notes.pdf",
+				"application/pdf", 123L, "READY", now, now);
+		when(courseAccessService.requireOwnedCourse(OWNER_ID, COURSE_ID)).thenReturn(owned);
+		when(documentRepository.findAllByCourseIdOrderByCreatedAtDesc(COURSE_ID)).thenReturn(List.of(document));
+
+		service.delete(OWNER_ID, COURSE_ID);
+
+		verify(courseRepository).delete(owned);
+		verify(fileDeletionService).queueAfterCommit(List.of("course-21/notes.pdf"));
 	}
 
 	private void assertBadRequest(Runnable action, String reason) {
