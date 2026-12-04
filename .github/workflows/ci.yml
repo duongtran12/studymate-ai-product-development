@@ -83,3 +83,74 @@ jobs:
         run: pnpm --dir frontend run lint
       - name: Build frontend
         run: pnpm --dir frontend run build
+
+  browser-postgres:
+    name: Browser journey on PostgreSQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: studymate_browser_ci
+          POSTGRES_USER: studymate
+          POSTGRES_PASSWORD: ci-test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U studymate -d studymate_browser_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/studymate_browser_ci
+      SPRING_DATASOURCE_USERNAME: studymate
+      SPRING_DATASOURCE_PASSWORD: ci-test-password
+      SPRING_PROFILES_ACTIVE: ci-browser
+      STUDYMATE_STORAGE_LOCAL_ROOT: ${{ runner.temp }}/studymate-browser-uploads
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+          run_install: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install frontend dependencies
+        run: pnpm --dir frontend install --frozen-lockfile
+      - name: Install Chromium
+        run: pnpm --dir frontend exec playwright install --with-deps chromium
+      - name: Start backend and wait for HTTP
+        run: |
+          chmod +x mvnw
+          nohup bash ./mvnw --batch-mode --no-transfer-progress spring-boot:run > backend.log 2>&1 &
+          for attempt in {1..90}; do
+            status=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/v1/ai/status || true)
+            if [ "$status" != "000" ]; then exit 0; fi
+            sleep 2
+          done
+          cat backend.log
+          exit 1
+      - name: Run browser learning journey
+        run: pnpm --dir frontend e2e
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-journey-evidence
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+            backend.log
+          retention-days: 14
