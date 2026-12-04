@@ -19,7 +19,7 @@ The original brief is `CNTT2025 - Special Topics in AI Product Development.docx`
 | 5. Software architecture | Architecture `70097b8`, database design `7c73c7d`, Flyway setup `5dc6ada`, Course API `7ff5263`, grounded-chat API contract `8e0434c`. | The architecture document is a Chapter 5 snapshot, not a current deployment diagram. |
 | 6. AI programming | Pair-programming workflow `2d31ea9`, resolver and error handling `6d874f9` and `511d477`, frontend work in PR #12, generator extraction and debugging review in PR #13. | `docs/ai-evidence/` contains selected examples, not a prompt/output/review log for every material commit. |
 | 7. AI-assisted refactoring and review | Quality baseline `3a82975`, ownership refactor `0e44bd6`, upload validation `68cd45f`, frontend quality in PR #15–16, review evidence in PR #17. | Historical review notes refer to the then-current prototype and should not be read as current feature claims. |
-| 8. AI-assisted testing | Test plan `f667a72`, backend unit tests `504d508` and following commits, frontend tests in PR #19, integration evidence in PR #20, core journey `627ad75`, CI `a70c4be`. | Automated backend tests use H2 compatibility mode. The full browser/PostgreSQL checklist is still unexecuted in the repository. |
+| 8. AI-assisted testing | Test plan `f667a72`, backend unit tests `504d508` and following commits, frontend tests in PR #19, integration evidence in PR #20, core journey `627ad75`, CI `a70c4be`, PostgreSQL smoke test `a4e0900`. | The broad integration suite uses H2 compatibility mode. PostgreSQL startup and migrations pass in CI, but the full browser/PostgreSQL checklist is still unexecuted in the repository. |
 | 9. Technical documentation and handoff | Project overview `790250a`, demo kit `0ebe1de`, README rewrite `7e1d467`, short demo clips `d4b43b4`, current acceptance checklist `559f49a`. | A final presentation/report artifact has not been located in this repository; it may be maintained separately. |
 
 ## Contributions and reviews
@@ -30,7 +30,7 @@ The main history includes commits from three contributor emails and merged Pull 
 
 - Selected AI-assisted reviews include `docs/ai-evidence/2026-10-01-course-edit-delete.md`, `docs/ai-evidence/2026-10-03-grounded-answer-debug-review.md` and the authentication audit follow-up dated 2026-12-04.
 - The current authentication fix is `459e165`: it rejects a forged identity header by default, requires a Bearer session outside isolated tests, and includes backend and frontend regression tests.
-- On 2026-12-04, 74 backend and 53 frontend tests passed locally, with frontend lint and build passing. These tests are not equivalent to a completed PostgreSQL/browser acceptance run.
+- On 2026-12-04, 74 backend and 53 frontend tests passed locally, with frontend lint and build passing. GitHub Actions run `47265807608` also passed the PostgreSQL 17/Flyway smoke test. These checks are not equivalent to a completed browser acceptance run.
 - The README links four short demonstration clips and a complete local demo video. The video covers the manual Quiz path; it does not demonstrate live AI Quiz generation.
 
 ## Open claims to verify before defense

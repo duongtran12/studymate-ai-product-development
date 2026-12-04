@@ -70,9 +70,10 @@ After the gate passes:
 
 GitHub Actions runs automatically for every push and pull request through `.github/workflows/ci.yml`.
 
-- The backend job uses Java 21 and runs the complete Maven test suite.
+- The backend job uses Java 21 and runs the complete Maven test suite against isolated H2 databases.
+- The PostgreSQL migration smoke job starts PostgreSQL 17, launches the Spring Boot test context against it, and verifies that Flyway created the expected tables.
 - The frontend job installs dependencies from `frontend/pnpm-lock.yaml`, then runs tests, ESLint and the production build.
 
-The two jobs run independently, so a failed check identifies whether the backend or frontend needs attention.
+The three jobs run independently, so a failed check identifies whether the backend suite, PostgreSQL startup/migrations or frontend needs attention.
 
-Before merging a Pull Request, verify that both **Backend tests** and **Frontend quality** are green in GitHub Actions, the branch has no conflicts, and the change description records any new verification steps.
+Before merging a Pull Request, verify that **Backend tests**, **PostgreSQL migration smoke test** and **Frontend quality** are green in GitHub Actions, the branch has no conflicts, and the change description records any new verification steps.

@@ -47,7 +47,7 @@ A requirement is complete only when implementation, automated verification and a
 
 - UX: responsive React pages, design guardrails, document/Quiz filtering, dashboard recommendations and learning goals.
 - Quality: 74 backend tests and 53 frontend tests, ESLint and production build passed locally on 2026-12-04 after the authentication fix. Backend integration tests still use H2 compatibility mode.
-- Automation: GitHub Actions runs backend tests and frontend test/lint/build on every push and Pull Request.
+- Automation: GitHub Actions runs backend tests, a PostgreSQL 17/Flyway migration smoke test and frontend test/lint/build on every push and Pull Request. All three jobs passed in run `47265807608`.
 - System journey: `CoreLearningJourneyIntegrationTests` exercises registration, upload, grounded study, Quiz creation and a scored attempt.
 
 ## Remaining items before final demonstration
@@ -55,7 +55,7 @@ A requirement is complete only when implementation, automated verification and a
 1. Execute the browser manual checklists against a running local PostgreSQL environment and record Pass/Fail evidence; API-level tests do not replace this step.
 2. Complete the Figma import and clickable prototype when the external Starter-plan rate limit is available; the repository-side design source is ready, but the Figma artifact remains pending.
 3. Configure `STUDYMATE_AI_ENABLED`, a compatible API key and model if AI quiz generation or answer rewriting must be demonstrated live. The manual document/Quiz path works without it.
-4. Run the application against local PostgreSQL for the final demo. Automated integration tests use H2 compatibility mode.
+4. Run the complete application journey against local PostgreSQL for the final demo. The CI PostgreSQL job verifies startup and migrations; the broader automated integration suite still uses H2 compatibility mode.
 5. Use `docs/quality/CURRENT_ACCEPTANCE_CHECKLIST.md` for current acceptance testing. Historical chapter documents are marked as snapshots of their respective development stages.
 
 ## Out of MVP scope
