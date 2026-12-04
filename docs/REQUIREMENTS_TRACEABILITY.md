@@ -19,7 +19,7 @@ A requirement is complete only when implementation, automated verification and a
 
 - User stories: US-03, US-04.
 - Implementation: Course CRUD; PDF/DOCX upload, validation, extraction, status, preview, reprocessing, filtering and deletion; document chunks are persisted for retrieval.
-- Verification: document API and service tests cover supported files, validation, extraction, ownership and deletion. The core journey uploads and ingests a DOCX.
+- Verification: document API and service tests cover supported files, validation, extraction, ownership and deletion. The core journey uploads and ingests a DOCX. API regression checks confirm that failed reprocessing clears old chunks and that preview hides chunks from legacy `FAILED` records.
 - Status: **Complete**.
 
 ### FR-03 — Document-grounded question answering
