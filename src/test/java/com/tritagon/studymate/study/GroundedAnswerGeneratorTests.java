@@ -78,6 +78,43 @@ class GroundedAnswerGeneratorTests {
 	}
 
 	@Test
+	void shortQuestionFindsInflectedTermsAndReturnsTheRelevantSentence() {
+		when(documentRepository.findByIdAndCourseId(DOCUMENT_ID, COURSE_ID)).thenReturn(Optional.of(document()));
+		when(documentChunkRepository.findAllByDocumentIdOrderByChunkIndexAsc(DOCUMENT_ID)).thenReturn(List.of(
+				new DocumentChunk(91L, DOCUMENT_ID, 0,
+						"IP routes packets between networks. A router forwards packets toward another network. "
+						+ "Latency is the delay before a response arrives. A firewall filters network traffic according to rules.",
+						OffsetDateTime.now())));
+
+		GroundedAnswer answer = generator.generate(new GroundedAnswerRequest(
+				"What does a firewall filter?", COURSE_ID, List.of(DOCUMENT_ID)));
+
+		assertThat(answer.status()).isEqualTo(GroundingStatus.SUPPORTED);
+		assertThat(answer.content()).contains("firewall filters network traffic").doesNotContain("IP routes packets");
+		assertThat(answer.citations()).singleElement().satisfies(citation ->
+				assertThat(citation.excerpt()).contains("firewall filters network traffic"));
+		GroundedAnswer acronymAnswer = generator.generate(new GroundedAnswerRequest(
+				"What does IP do with packets?", COURSE_ID, List.of(DOCUMENT_ID)));
+		assertThat(acronymAnswer.status()).isEqualTo(GroundingStatus.SUPPORTED);
+		assertThat(acronymAnswer.content()).contains("IP routes packets");
+	}
+
+	@Test
+	void termsFromSeparateSentencesDoNotCreateAFalseCitation() {
+		when(documentRepository.findByIdAndCourseId(DOCUMENT_ID, COURSE_ID)).thenReturn(Optional.of(document()));
+		when(documentChunkRepository.findAllByDocumentIdOrderByChunkIndexAsc(DOCUMENT_ID)).thenReturn(List.of(
+				new DocumentChunk(91L, DOCUMENT_ID, 0,
+						"A mock replaces a dependency. A hospital provides treatment but no dosage guidance.",
+						OffsetDateTime.now())));
+
+		GroundedAnswer answer = generator.generate(new GroundedAnswerRequest(
+				"What mock treatment is recommended?", COURSE_ID, List.of(DOCUMENT_ID)));
+
+		assertThat(answer.status()).isEqualTo(GroundingStatus.INSUFFICIENT_CONTEXT);
+		assertThat(answer.citations()).isEmpty();
+	}
+
+	@Test
 	void failedReprocessingCannotCiteStaleDocumentChunks() {
 		CourseDocument failed = new CourseDocument(DOCUMENT_ID, COURSE_ID, "chapter-06.pdf",
 				"71/chapter-06.pdf", "application/pdf", 1024L, "FAILED", OffsetDateTime.now(), OffsetDateTime.now());

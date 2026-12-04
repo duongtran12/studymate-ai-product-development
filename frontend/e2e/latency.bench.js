@@ -42,6 +42,19 @@ const cases = [
   ["computer-networks.docx", "What does a firewall filter?"],
 ];
 
+const outOfScopeQuestions = [
+  "Which chemotherapy drug does a unit test prescribe?",
+  "How does a database transaction treat cancer?",
+  "Does TCP provide medication dosage?",
+  "What SQL injection attack is described here?",
+  "How does DNS schedule hospital appointments?",
+  "Which firewall rule identifies a patient's allergy?",
+  "What does normalization say about patient records?",
+  "What is the best cryptocurrency to buy?",
+  "Which university offers this course?",
+  "How many exam credits are required?",
+];
+
 function percentile(sorted, fraction) {
   return sorted[Math.ceil(sorted.length * fraction) - 1] ?? null;
 }
@@ -77,6 +90,7 @@ test("synthetic browser response-time benchmark", async ({ page, browser }) => {
   }
 
   const observations = [];
+  const outOfScope = [];
   const assistants = page.locator(".message-assistant");
   try {
     for (const [expectedDocument, question] of cases) {
@@ -94,6 +108,16 @@ test("synthetic browser response-time benchmark", async ({ page, browser }) => {
         answer: await last.locator("div").first().innerText(),
         citations: await last.locator(".citation strong").allInnerTexts() });
     }
+    for (const question of outOfScopeQuestions) {
+      await page.getByLabel("Đặt câu hỏi từ tài liệu đã chọn").fill(question);
+      await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
+      await expect(assistants).toHaveCount(cases.length + outOfScope.length + 1, { timeout: 30_000 });
+      const last = assistants.last();
+      outOfScope.push({ question, status: await last.locator(".grounding-status").innerText(),
+        answer: await last.locator("div").first().innerText(),
+        citations: await last.locator(".citation strong").allInnerTexts() });
+    }
+    expect(outOfScope.every((row) => row.status === "Chưa đủ căn cứ" && row.citations.length === 0)).toBe(true);
   } finally {
     const times = observations.map((row) => row.elapsedMs).sort((a, b) => a - b);
     const result = {
@@ -112,11 +136,14 @@ test("synthetic browser response-time benchmark", async ({ page, browser }) => {
       firstMs: observations[0]?.elapsedMs ?? null,
       citedExpectedDocument: observations.filter((row) => row.citations.some((citation) => citation.includes(row.expectedDocument))).length,
       observations,
+      outOfScopeExpected: outOfScopeQuestions.length,
+      outOfScopeAbstained: outOfScope.filter((row) => row.status === "Chưa đủ căn cứ" && row.citations.length === 0).length,
+      outOfScope,
     };
     fs.writeFileSync(path.join(output, "synthetic-browser-benchmark.json"), JSON.stringify(result, null, 2));
     if (process.env.GITHUB_STEP_SUMMARY) {
       fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
-        `## Synthetic browser benchmark\n\n${result.completedCases}/${result.expectedCases} questions completed on three generated documents. Median ${result.medianMs} ms; p95 ${result.p95Ms} ms; maximum ${result.maxMs} ms; ${result.underTenSeconds}/${result.completedCases} under 10 seconds; ${result.citedExpectedDocument}/${result.completedCases} cite the expected document. Raw questions, timings, answers and citations are in the browser evidence artifact. This automated synthetic check does not establish the PRD targets or replace independent review.\n`);
+        `## Synthetic browser benchmark\n\n${result.completedCases}/${result.expectedCases} answerable questions completed on three generated documents. Median ${result.medianMs} ms; p95 ${result.p95Ms} ms; maximum ${result.maxMs} ms; ${result.underTenSeconds}/${result.completedCases} under 10 seconds; ${result.citedExpectedDocument}/${result.completedCases} cite the expected document. ${result.outOfScopeAbstained}/${result.outOfScopeExpected} out-of-scope questions abstained. Raw questions, timings, answers and citations are in the browser evidence artifact. This automated synthetic check does not establish the PRD targets or replace independent review.\n`);
     }
   }
 });
