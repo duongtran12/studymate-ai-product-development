@@ -147,6 +147,10 @@ jobs:
           exit 1
       - name: Run browser learning journey
         run: pnpm --dir frontend e2e
+      - name: Measure synthetic browser response times
+        env:
+          STUDYMATE_BENCHMARK: '1'
+        run: pnpm --dir frontend e2e
       - name: Upload browser evidence
         if: always()
         uses: actions/upload-artifact@v4

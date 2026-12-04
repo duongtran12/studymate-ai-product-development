@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./e2e",
-  testMatch: "**/*.e2e.js",
+  testMatch: process.env.STUDYMATE_BENCHMARK ? "**/*.bench.js" : "**/*.e2e.js",
   timeout: 90_000,
   expect: { timeout: 15_000 },
   workers: 1,
