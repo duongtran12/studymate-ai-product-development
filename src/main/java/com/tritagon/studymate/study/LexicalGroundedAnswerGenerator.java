@@ -22,7 +22,7 @@ public class LexicalGroundedAnswerGenerator implements GroundedAnswerGenerator {
 	private static final String INSUFFICIENT_CONTEXT_MESSAGE =
 			"Chưa đủ căn cứ từ tài liệu đã chọn để trả lời câu hỏi này.";
 	private static final Set<String> COMMON_TERMS = Set.of(
-			"các", "cho", "của", "đâu", "đây", "đến", "điều", "được", "dữ", "giải", "gì", "giúp", "hãy",
+			"các", "cho", "của", "đâu", "đây", "đến", "điều", "được", "dùng", "dữ", "giải", "gì", "giúp", "hãy",
 			"không", "kiểm", "làm", "liệu", "một", "nào", "như", "những", "nội", "phải", "sao", "theo", "thế",
 			"tra", "trong", "trên", "và", "về", "với", "what", "which", "does", "the", "and", "how",
 			"from", "with", "this", "that", "about", "explain", "are");

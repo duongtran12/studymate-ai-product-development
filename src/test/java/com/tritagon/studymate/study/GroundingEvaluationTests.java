@@ -29,7 +29,7 @@ class GroundingEvaluationTests {
 
 	@BeforeEach
 	void setUp() {
-		addDocument(11L, "kiem-thu.docx", "Kiểm thử đơn vị kiểm tra một hàm hoặc một lớp trong phạm vi cô lập. Mock giúp thay thế phụ thuộc bên ngoài.");
+		addDocument(11L, "kiem-thu.docx", "Kiểm thử đơn vị kiểm tra một hàm hoặc một lớp trong phạm vi cô lập. Mock được dùng để thay thế phụ thuộc bên ngoài.");
 		addDocument(12L, "co-so-du-lieu.docx", "Trong cơ sở dữ liệu quan hệ, khóa chính định danh bản ghi. Khóa ngoại tham chiếu đến khóa chính của bảng khác. SQL JOIN kết hợp các bảng theo điều kiện liên kết.");
 		addDocument(13L, "mang-may-tinh.docx", "IP chịu trách nhiệm địa chỉ và định tuyến gói tin. TCP hỗ trợ truyền dữ liệu đáng tin cậy và đúng thứ tự.");
 	}
@@ -47,6 +47,7 @@ class GroundingEvaluationTests {
 				new Case("IP định tuyến gói tin như thế nào?", 13L),
 				new Case("TCP truyền dữ liệu đúng thứ tự không?", 13L),
 				new Case("Kiểm thử trong y tế có quy trình nào?", null),
+				new Case("Kiểm thử trong y tế dùng thuốc nào?", null),
 				new Case("SQL injection gây lộ dữ liệu ra sao?", null),
 				new Case("TCP congestion control xử lý tắc nghẽn thế nào?", null),
 				new Case("Tài liệu có phương pháp học tiếng Anh không?", null));
