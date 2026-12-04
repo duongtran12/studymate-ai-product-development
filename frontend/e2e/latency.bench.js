@@ -66,6 +66,7 @@ test("synthetic browser response-time benchmark", async ({ page, browser }) => {
   await page.getByRole("button", { name: "Thêm môn học" }).click();
   await navigation.getByRole("link", { name: "Tài liệu" }).click();
   for (const name of [...new Set(cases.map(([document]) => document))]) {
+    await expect(page.locator("#document-upload")).toBeEnabled();
     await page.locator("#document-upload").setInputFiles(path.join(fixtures, name));
     await expect(page.locator(".document-row").filter({ hasText: name }).getByText("Sẵn sàng")).toBeVisible();
   }
