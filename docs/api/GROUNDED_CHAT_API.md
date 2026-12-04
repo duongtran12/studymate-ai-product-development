@@ -1,5 +1,7 @@
 # StudyMate Grounded Chat API Contract
 
+> Historical Chapter 5 contract. The `X-User-Id` assumption below applies to the earlier prototype; current protected requests require a Bearer session token. See `docs/REQUIREMENTS_TRACEABILITY.md`.
+
 ## Purpose
 
 This contract defines the Chapter 5 boundary for study sessions and document-grounded chat. The current implementation persists sessions and messages and returns a deterministic mock assistant response. It does not call an LLM or perform retrieval yet, but its response model is designed so a later RAG pipeline can replace the mock without changing the public API.

@@ -1,0 +1,46 @@
+# Current StudyMate Acceptance Checklist
+
+Updated: 2026-12-04. This checklist describes the current application. Chapter 7 and Chapter 8 checklists remain in the repository as historical records of those stages.
+
+## Automated verification recorded on 2026-12-04
+
+- Commit under test: `459e165` (authentication boundary and current UI flow).
+- Backend: `./mvnw.cmd test -q` passed; 74 tests, 0 failures, 0 errors, 0 skipped. Tests use H2 in PostgreSQL compatibility mode.
+- Frontend: `pnpm --dir frontend test` passed; 53 tests across 9 files.
+- `pnpm --dir frontend run lint` and `pnpm --dir frontend run build` passed.
+- `python -m py_compile scripts/seed_demo_library.py` and `git diff --check` passed.
+
+These automated checks do not prove that the complete browser journey or PostgreSQL deployment works. Docker Desktop was not running during this verification, so the manual rows below are deliberately unmarked.
+
+## Manual run record
+
+| Field | Fill in after execution |
+| --- | --- |
+| Tester and date | |
+| Git commit | |
+| Browser and version | |
+| Backend profile and PostgreSQL version | |
+| Demo account | |
+| Test PDF/DOCX file | |
+| Evidence location | |
+
+Use a disposable account and course. Mark each row Pass or Fail only after performing it against a running frontend, Spring Boot API and PostgreSQL database. Record a screenshot, API response or issue/commit reference for failures.
+
+| Step | Action and expected result | Result and evidence |
+| --- | --- | --- |
+| 1. Authentication | Open a protected URL without a session; the browser goes to login. Register or log in, refresh, then log out. Protected APIs reject a request without a valid Bearer token. | ☐ Pass ☐ Fail — |
+| 2. Ownership | Create a course as account A. Sign in as account B and try to read or change A's course and document IDs. Access is rejected without revealing A's data. A request carrying only `X-User-Id: A` is rejected outside the test profile. | ☐ Pass ☐ Fail — |
+| 3. Course | Create, edit, open and delete a course. Check validation for an empty name and verify changes survive refresh. | ☐ Pass ☐ Fail — |
+| 4. Document | Upload a text-based PDF and DOCX to the correct course. Check extraction preview, ready/error status, search/filter, reprocessing and deletion. Reject an unsupported or oversized file without persisted metadata. | ☐ Pass ☐ Fail — |
+| 5. Study session | Create a session scoped to a ready document. Ask a supported question; inspect the citation and reload the history. Ask an out-of-scope question; check that the application states insufficient evidence. | ☐ Pass ☐ Fail — |
+| 6. Manual Quiz | Create a document-linked Quiz, complete it with a wrong answer, inspect the explanation and source, retry with a correct answer, then inspect attempt history and dashboard progress. | ☐ Pass ☐ Fail — |
+| 7. Profile | Update the display name and change the password. Confirm the old session is invalidated and the new password works. | ☐ Pass ☐ Fail — |
+| 8. Optional AI | If a provider key and model are configured, generate a Quiz draft, review/edit it before saving, and check each answer against its source. Also test provider failure. Mark N/A when no provider is configured; do not claim this was demonstrated by the existing video. | ☐ Pass ☐ Fail ☐ N/A — |
+| 9. Responsive use | Repeat the essential course, document, session and Quiz actions at a narrow viewport. Check labels, focus, overflow and error messages. | ☐ Pass ☐ Fail — |
+
+## Honest scope notes
+
+- Default document Q&A uses lexical chunk overlap and returns source excerpts; optional AI can rewrite an answer from those excerpts. This is not a semantic vector-search benchmark.
+- AI-generated Quiz questions are validated for shape before review, but factual support still requires human inspection. The existing video demonstrates the manual Quiz path, not live AI generation.
+- The PRD's 80% citation accuracy, response-time and 90% unaided-flow targets are goals until a measured evaluation record is added.
+- The Figma clickable prototype and OpenDesign export are not represented as complete artifacts in this repository.

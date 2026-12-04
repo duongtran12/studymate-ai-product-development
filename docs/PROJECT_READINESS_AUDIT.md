@@ -1,5 +1,7 @@
 # Project Readiness Audit
 
+> Historical audit dated 2026-11-21. Its test totals and remaining-work list are a record of that date, not the current release status. See `docs/quality/CURRENT_ACCEPTANCE_CHECKLIST.md` for the latest verification record.
+
 Reviewed: 2026-11-21
 
 ## Overall position

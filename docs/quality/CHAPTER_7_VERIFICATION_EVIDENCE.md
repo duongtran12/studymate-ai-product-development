@@ -1,5 +1,7 @@
 # Chapter 7 verification evidence
 
+> Historical verification record from 2026-10-11. Its limitations were accurate for that commit, but are not a description of the current release. See `docs/REQUIREMENTS_TRACEABILITY.md` for current feature status.
+
 ## Verification context
 
 - Date: 2026-10-11 (Asia/Saigon)

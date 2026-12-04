@@ -1,5 +1,7 @@
 # Chapter 8 frontend manual test checklist
 
+> Historical Chapter 8 test procedure. Its empty result fields are not evidence of a passed browser test. Use `docs/quality/CURRENT_ACCEPTANCE_CHECKLIST.md` for the current application.
+
 ## Purpose
 
 Use this checklist during local acceptance testing or the Chapter 8 demo. Each row describes one user action and an observable expected result. Mark exactly one status only after performing the step against a running frontend, backend and database.

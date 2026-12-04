@@ -1,5 +1,7 @@
 # StudyMate System Architecture
 
+> Historical Chapter 5 design baseline. Modules marked as future work below may now be implemented; check `docs/REQUIREMENTS_TRACEABILITY.md` before using this as a current architecture description.
+
 ## Muc tieu Chương 5
 
 Kien truc MVP bien giao dien prototype thanh mot he thong co API va du lieu that, nhung van tach ro cac module de co the them xu ly tai lieu va RAG o chuong sau.

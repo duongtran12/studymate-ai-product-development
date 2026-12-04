@@ -1,5 +1,7 @@
 # Frontend quality regression checklist
 
+> Historical frontend prototype checklist. The current Quiz has a backend API and persistence; use `docs/quality/CURRENT_ACCEPTANCE_CHECKLIST.md` for current acceptance testing.
+
 The frontend uses ESLint for static checks and Vitest with Testing Library for automated tests. Run `pnpm lint`, `pnpm test`, and `pnpm build` before completing the manual checks below.
 
 The automated suite currently protects `useAsyncRequest` loading, error, retry, cancellation, and stale-response behavior. Page-level user journeys remain manual until broader component tests are added.

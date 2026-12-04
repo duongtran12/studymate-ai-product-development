@@ -132,4 +132,5 @@ Lệnh này chạy kiểm thử backend, kiểm thử frontend, ESLint và build
 - [Hướng dẫn phát triển](docs/DEVELOPMENT.md)
 - [Chuẩn bị dữ liệu và bản demo](docs/demo/README.md)
 - [Kịch bản trình diễn](docs/demo/DEMO_SCRIPT.md)
+- [Checklist nghiệm thu phiên bản hiện tại](docs/quality/CURRENT_ACCEPTANCE_CHECKLIST.md)
 - [Cấu hình dịch vụ AI](docs/AI_PROVIDER_SETUP.md)

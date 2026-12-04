@@ -1,6 +1,6 @@
 # StudyMate Requirements Traceability
 
-Last reviewed: 2026-11-21
+Last reviewed: 2026-12-04
 
 ## Completion rule
 
@@ -46,7 +46,7 @@ A requirement is complete only when implementation, automated verification and a
 ## Cross-cutting evidence
 
 - UX: responsive React pages, design guardrails, document/Quiz filtering, dashboard recommendations and learning goals.
-- Quality: 72 backend tests, 50 frontend tests, ESLint and production build passed locally on 2026-11-21.
+- Quality: 74 backend tests and 53 frontend tests, ESLint and production build passed locally on 2026-12-04 after the authentication fix. Backend integration tests still use H2 compatibility mode.
 - Automation: GitHub Actions runs backend tests and frontend test/lint/build on every push and Pull Request.
 - System journey: `CoreLearningJourneyIntegrationTests` exercises registration, upload, grounded study, Quiz creation and a scored attempt.
 
@@ -56,7 +56,7 @@ A requirement is complete only when implementation, automated verification and a
 2. Complete the Figma import and clickable prototype when the external Starter-plan rate limit is available; the repository-side design source is ready, but the Figma artifact remains pending.
 3. Configure `STUDYMATE_AI_ENABLED`, a compatible API key and model if AI quiz generation or answer rewriting must be demonstrated live. The manual document/Quiz path works without it.
 4. Run the application against local PostgreSQL for the final demo. Automated integration tests use H2 compatibility mode.
-5. Review legacy chapter documents that still describe pre-implementation mock/prototype behavior; this matrix is the current source of truth.
+5. Use `docs/quality/CURRENT_ACCEPTANCE_CHECKLIST.md` for current acceptance testing. Historical chapter documents are marked as snapshots of their respective development stages.
 
 ## Out of MVP scope
 

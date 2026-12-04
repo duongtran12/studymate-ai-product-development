@@ -1,5 +1,7 @@
 # Chapter 7 quality checklist
 
+> Historical Chapter 7 baseline (October 2026). Statements about `X-User-Id`, Quiz persistence and document extraction describe the product at that time. Use `docs/REQUIREMENTS_TRACEABILITY.md` and `docs/quality/CURRENT_ACCEPTANCE_CHECKLIST.md` for the current implementation.
+
 Verification results for this checklist are recorded in [CHAPTER_7_VERIFICATION_EVIDENCE.md](CHAPTER_7_VERIFICATION_EVIDENCE.md).
 
 ## Purpose and scope

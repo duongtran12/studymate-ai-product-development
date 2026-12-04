@@ -1,5 +1,7 @@
 # Chapter 8 End-to-End User Journey Checklist
 
+> Historical Chapter 8 test procedure. Its unchecked rows were not executed at that time, and its Quiz and identity assumptions are now outdated. Use `docs/quality/CURRENT_ACCEPTANCE_CHECKLIST.md` for the current Bearer-token and persisted-Quiz journey.
+
 ## Purpose
 
 This checklist verifies StudyMate as one complete system journey during a manual demo. It records what to enter, what the system must show, and which failure signals to watch for. It is a test procedure only; no Pass/Fail result is pre-filled.
