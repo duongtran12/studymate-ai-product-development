@@ -26,8 +26,8 @@ A requirement is complete only when implementation, automated verification and a
 
 - User stories: US-05.
 - Implementation: source-scoped study sessions, persisted history, chunk retrieval, citations, insufficient-context response and optional OpenAI-compatible answer rewriting.
-- Verification: study-session API/service tests and the core journey verify a supported answer from an uploaded document; no-source behavior is separately tested.
-- Status: **Complete for local grounded retrieval**. A live LLM answer path is optional and requires configured provider credentials.
+- Verification: study-session API/service tests and the core journey verify a supported answer from an uploaded document; no-source behavior is separately tested. A twelve-case curated source-selection evaluation exercises out-of-scope questions and expected document citations (`docs/evaluation/GROUNDING_BASELINE.md`).
+- Status: **Complete for local lexical grounded retrieval**. A live LLM answer path is optional and requires configured provider credentials. The curated evaluation does not establish the PRD's 80% target on real material.
 
 ### FR-04 — Quiz-based revision
 

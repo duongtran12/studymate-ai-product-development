@@ -29,6 +29,7 @@ The main history includes commits from three contributor emails and merged Pull 
 ## Evidence that can be shown now
 
 - Selected AI-assisted reviews include `docs/ai-evidence/2026-10-01-course-edit-delete.md`, `docs/ai-evidence/2026-10-03-grounded-answer-debug-review.md` and the authentication audit follow-up dated 2026-12-04.
+- A 2026-12-04 grounding review records a discovered false citation, a first fix that broke the bilingual journey, the accepted correction and a twelve-case evaluation in `docs/evaluation/GROUNDING_BASELINE.md`.
 - The current authentication fix is `459e165`: it rejects a forged identity header by default, requires a Bearer session outside isolated tests, and includes backend and frontend regression tests.
 - On 2026-12-04, 74 backend and 53 frontend tests passed locally, with frontend lint and build passing. GitHub Actions run `47265807608` also passed the PostgreSQL 17/Flyway smoke test. These checks are not equivalent to a completed browser acceptance run.
 - The README links four short demonstration clips and a complete local demo video. The video covers the manual Quiz path; it does not demonstrate live AI Quiz generation.
