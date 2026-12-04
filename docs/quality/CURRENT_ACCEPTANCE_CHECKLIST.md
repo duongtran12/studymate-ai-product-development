@@ -13,8 +13,10 @@ Updated: 2026-12-04. This checklist describes the current application. Chapter 7
 - A later local backend run passed 75 tests after the default retrieval guard and twelve-case source-selection check. The fixture and its limits are in `docs/evaluation/GROUNDING_BASELINE.md`.
 - After the Quiz update, the full local suite passed 80 backend tests and 56 frontend tests; frontend lint and production build passed. The new AI draft tests use a simulated provider response, not a live API key.
 - GitHub Actions [run 47290069146](https://github.com/duongtran12/studymate-ai-product-development/actions/runs/47290069146) passed the PostgreSQL 17 migration and API learning journey (registration, DOCX upload, sourced and out-of-scope Q&A, short-answer Quiz and persisted attempt). [Run 47290464572](https://github.com/duongtran12/studymate-ai-product-development/actions/runs/47290464572) passed the same journey with a 20-request API latency sample printed to the job log. The sample repeats one question and does not measure browser or external AI latency.
+- The later 13-case source-selection fixture passed after a browser run exposed a second false citation. The local Chrome browser journey passed two checks: a desktop learning flow and mobile profile/logout access. The full local backend suite passed 80 tests and frontend checks passed 56 tests, lint and build.
+- GitHub Actions [run 47315133958](https://github.com/duongtran12/studymate-ai-product-development/actions/runs/47315133958) passed all four jobs at commit `fb194ed`, including the desktop/mobile browser journey on PostgreSQL 17.
 
-These automated checks prove that migrations and a core API learning journey work on PostgreSQL 17 in CI; they do not prove the complete browser journey. Docker Desktop was unavailable during this local verification, so the manual rows below are deliberately unmarked. Use `docs/evaluation/MVP_MEASUREMENT_PROTOCOL.md` for the PRD numeric targets.
+The automated browser journey also runs against PostgreSQL 17 in CI. It covers a representative desktop learning path and mobile account navigation, not every manual row below. Docker Desktop was unavailable during this local verification, so the manual rows remain unmarked. Use `docs/evaluation/MVP_MEASUREMENT_PROTOCOL.md` for the PRD numeric targets.
 
 ## Manual run record
 
@@ -44,7 +46,7 @@ Use a disposable account and course. Mark each row Pass or Fail only after perfo
 
 ## Honest scope notes
 
-- Default document Q&A uses conservative lexical chunk overlap and returns source excerpts; optional AI can rewrite an answer from those excerpts. The twelve-case check is not a semantic vector-search benchmark or proof of the PRD accuracy target.
+- Default document Q&A uses conservative lexical chunk overlap and returns source excerpts; optional AI can rewrite an answer from those excerpts. The thirteen-case check is not a semantic vector-search benchmark or proof of the PRD accuracy target.
 - AI-generated Quiz questions are validated for shape and an exact quote containing the answer from the selected source document. This cannot prove the quote entails the full question or explanation; factual support still requires human inspection. The existing video demonstrates the manual Quiz path, not live AI generation.
 - Manual Quiz supports multiple-choice and short-answer questions. Short answers are scored by trimmed, case-insensitive exact text, so equivalent phrasing can be marked wrong.
 - The PRD's 80% citation accuracy, response-time and 90% unaided-flow targets are goals until a measured evaluation record is added.

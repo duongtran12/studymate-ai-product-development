@@ -4,7 +4,7 @@ Run date: 2026-12-04. This is a small, reproducible engineering check of the def
 
 ## Dataset and procedure
 
-`GroundingEvaluationTests` defines three short, synthetic course excerpts (software testing, databases and computer networking) and twelve Vietnamese questions. Eight questions are answerable from one expected document; four contain an out-of-scope topic. The test calls the same `LexicalGroundedAnswerGenerator` used by the application and checks both `SUPPORTED`/`INSUFFICIENT_CONTEXT` and the first cited document ID.
+`GroundingEvaluationTests` defines three short, synthetic course excerpts (software testing, databases and computer networking) and thirteen Vietnamese questions. Eight questions are answerable from one expected document; five contain an out-of-scope topic. The test calls the same `LexicalGroundedAnswerGenerator` used by the application and checks both `SUPPORTED`/`INSUFFICIENT_CONTEXT` and the first cited document ID.
 
 The cases include a multilingual question in the existing core journey: a Vietnamese question about an English-language Unit Testing document. The small fixture is committed so a reviewer can rerun it and add harder cases.
 
@@ -13,6 +13,7 @@ The cases include a multilingual question in the existing core journey: a Vietna
 1. Before the fix, the new test failed: “Kiểm thử trong y tế có quy trình nào?” was marked `SUPPORTED` merely because two broad words appeared in a software-testing document. The full pre-fix confusion matrix was not measured.
 2. The first conservative threshold also rejected the existing valid bilingual core journey, which exposed a false negative. The common-term filter was adjusted without weakening the core journey test.
 3. After the adjustment, all twelve evaluation cases passed: 8/8 expected supported answers cited the intended document, and 4/4 out-of-scope questions returned insufficient context with no citation. The full backend suite passed: 75 tests, 0 failures, 0 errors, 0 skipped.
+4. A browser journey using the longer committed demo DOCX then exposed a second false citation: “Kiểm thử trong y tế dùng thuốc nào?” was marked supported because the generic verb “dùng” appeared alongside “thử” in the software-testing document. The added thirteenth case reproduced the failure. Removing both terms from matching rejected a valid question, so the accepted correction filtered only “dùng”. The 13-case fixture then passed: 8/8 expected supported questions cited the intended document and 5/5 out-of-scope questions abstained. The core journey and full backend suite also passed. This is a new regression case, not independent proof of the 80% PRD goal.
 
 ## Change and limits
 

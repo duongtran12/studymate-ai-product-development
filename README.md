@@ -46,7 +46,7 @@ Nếu muốn theo dõi toàn bộ hành trình, bản quay đầy đủ nằm tr
 - **Backend:** Java 21, Spring Boot, Spring Security và Spring Data JDBC. Backend xử lý tài khoản, môn học, tài liệu, phiên học và Quiz.
 - **Dữ liệu:** PostgreSQL 17; Flyway quản lý thay đổi cấu trúc cơ sở dữ liệu. Tệp tải lên được lưu trong thư mục dữ liệu cục bộ.
 - **Xử lý tài liệu:** Apache PDFBox đọc PDF và Apache POI đọc DOCX. Nội dung trích xuất được chia thành các đoạn để tìm nguồn phù hợp cho câu hỏi.
-- **Kiểm tra chất lượng:** JUnit cho backend, Vitest và ESLint cho frontend. GitHub Actions kiểm tra Flyway và hành trình API cốt lõi trên PostgreSQL 17 sau mỗi lần push hoặc Pull Request.
+- **Kiểm tra chất lượng:** JUnit cho backend, Vitest và ESLint cho frontend, Playwright cho hành trình học tập trên trình duyệt. GitHub Actions kiểm tra Flyway, hành trình API cốt lõi và hành trình trình duyệt trên PostgreSQL 17 sau mỗi lần push hoặc Pull Request.
 
 ## Chạy trên máy cá nhân
 
@@ -125,6 +125,8 @@ Trước khi đẩy thay đổi, chạy từ thư mục gốc:
 ```
 
 Lệnh này chạy kiểm thử backend, kiểm thử frontend, ESLint và build frontend. [StudyMate CI](https://github.com/duongtran12/studymate-ai-product-development/actions/workflows/ci.yml) chạy lại các bước kiểm tra trên GitHub.
+
+Để chạy thêm hành trình trên trình duyệt, hãy khởi động PostgreSQL và backend theo các bước bên trên, cài frontend bằng `pnpm --dir frontend install`, rồi chạy `pnpm --dir frontend e2e` từ thư mục gốc. Lệnh sẽ tự mở Vite và dùng Chrome trên máy; CI dùng Chromium. Bài kiểm tra tạo tài khoản và dữ liệu thử, vì vậy nên dùng cơ sở dữ liệu dành riêng cho kiểm thử.
 
 ## Tài liệu trong kho mã
 
