@@ -5,6 +5,7 @@ import java.time.OffsetDateTime;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -33,6 +34,7 @@ public class ProfileService {
 		return ProfileResponse.from(saved);
 	}
 
+	@Transactional
 	public void changePassword(Long userId, ProfilePasswordChangeRequest request) {
 		if (request == null || request.currentPassword() == null || request.currentPassword().isBlank()) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current password is required.");

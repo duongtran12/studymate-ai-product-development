@@ -4,10 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.OffsetDateTime;
 import java.util.Optional;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,6 +18,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.tritagon.studymate.user.AuthSession;
@@ -75,6 +78,17 @@ class AuthServiceTests {
 		assertThatThrownBy(() -> service.login(new AuthLoginRequest("student@example.com", "wrong-password")))
 				.isInstanceOf(ResponseStatusException.class)
 				.hasMessageContaining("Invalid email or password");
+	}
+
+	@Test
+	void rejectsMalformedOrOverlongEmailBeforeWritingAccount() {
+		for (String email : List.of("student@", "@example.com", "a@@example.com",
+				"student name@example.com", "a".repeat(250) + "@example.com")) {
+			assertThatThrownBy(() -> service.register(new AuthRegisterRequest(email, "safe-password", "Learner")))
+					.isInstanceOf(ResponseStatusException.class)
+					.satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
+		}
+		verifyNoInteractions(userAccountRepository, authSessionRepository);
 	}
 
 	private UserAccount user(String email, String passwordHash) {

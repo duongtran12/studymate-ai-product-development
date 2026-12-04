@@ -7,10 +7,12 @@ import java.security.SecureRandom;
 import java.time.OffsetDateTime;
 import java.util.Base64;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.tritagon.studymate.user.AuthSession;
@@ -22,6 +24,7 @@ import com.tritagon.studymate.user.UserAccountRepository;
 public class AuthService {
 
 	private static final SecureRandom RANDOM = new SecureRandom();
+	private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 	private final UserAccountRepository userAccountRepository;
 	private final AuthSessionRepository authSessionRepository;
 	private final PasswordEncoder passwordEncoder;
@@ -33,6 +36,7 @@ public class AuthService {
 		this.passwordEncoder = passwordEncoder;
 	}
 
+	@Transactional
 	public AuthResponse register(AuthRegisterRequest request) {
 		String email = email(request == null ? null : request.email());
 		String password = password(request == null ? null : request.password());
@@ -66,10 +70,11 @@ public class AuthService {
 	}
 
 	private String email(String value) {
-		if (value == null || value.isBlank() || !value.trim().contains("@")) {
+		String normalized = value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
+		if (normalized.length() > 255 || !EMAIL.matcher(normalized).matches()) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A valid email is required.");
 		}
-		return value.trim().toLowerCase(Locale.ROOT);
+		return normalized;
 	}
 
 	private String password(String value) {
