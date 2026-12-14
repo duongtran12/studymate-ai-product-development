@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const demoDocument = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../docs/demo/studymate-demo-unit-testing.docx");
 const documentName = "studymate-demo-unit-testing.docx";
 
-test("learner can register, study a document and finish a short-answer quiz", async ({ page }) => {
+test("learner can register, study a document and finish a mixed two-question quiz", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/login$/);
   await page.getByRole("link", { name: "Tạo tài khoản" }).click();
@@ -50,7 +50,7 @@ test("learner can register, study a document and finish a short-answer quiz", as
   await creator.getByLabel("Đáp án đúng").fill("Arrange Act Assert");
   await creator.getByRole("button", { name: "+ Thêm câu hỏi" }).click();
   const secondQuestion = creator.getByRole("group", { name: "Câu 2" });
-  await secondQuestion.getByLabel("Câu hỏi").fill("Unit Test kiểm tra gì?");
+  await secondQuestion.getByLabel("Câu hỏi", { exact: true }).fill("Unit Test kiểm tra gì?");
   await secondQuestion.getByLabel("Các lựa chọn (mỗi dòng một lựa chọn)").fill("Một phần nhỏ của chương trình\nToàn bộ hệ thống");
   await secondQuestion.getByLabel("Đáp án đúng").fill("Một phần nhỏ của chương trình");
   await creator.getByRole("checkbox", { name: documentName }).check();
