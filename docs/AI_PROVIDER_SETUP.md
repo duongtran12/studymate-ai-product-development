@@ -1,5 +1,23 @@
 # Optional AI provider setup
 
+## Chạy Quiz bằng mô hình cục bộ trên Windows
+
+Mở Docker Desktop. Từ thư mục gốc của dự án, chạy các lệnh sau trong PowerShell. Lần đầu Docker tải mô hình Qwen 2.5 7B, cần khoảng 5 GB dung lượng cho trọng số và đủ bộ nhớ để chạy suy luận.
+
+```powershell
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+docker compose --profile ai up -d postgres ollama
+docker compose exec ollama ollama pull qwen2.5:7b
+$env:STUDYMATE_AI_ENABLED = "true"
+$env:STUDYMATE_AI_BASE_URL = "http://127.0.0.1:11434/v1"
+$env:STUDYMATE_AI_MODEL = "qwen2.5:7b"
+$env:STUDYMATE_AI_API_KEY = "ollama-local"
+```
+
+Khởi động lại backend trong chính cửa sổ PowerShell này với cấu hình PostgreSQL đang dùng. Giá trị `ollama-local` dành cho dịch vụ Ollama trên máy. Mở Quiz, chọn tài liệu đã xử lý, chọn số câu rồi bấm **Tạo quiz từ tài liệu**. Kiểm tra câu hỏi và đoạn trích trước khi bấm **Lưu Quiz**.
+
+Trên GitHub, mở **Actions → StudyMate CI → Run workflow**, bật **Test document Quiz generation with a real local model**. Bài kiểm tra tải DOCX mẫu qua giao diện, gọi mô hình qua backend, lưu Quiz và tải lại trang để kiểm tra bốn lựa chọn.
+
 StudyMate always retrieves relevant excerpts from the course documents first. Without an AI provider, it returns those excerpts directly with their citations.
 
 To let an OpenAI-compatible provider rewrite that evidence into a natural Vietnamese answer, set these local environment variables. Never commit the key.

@@ -1,4 +1,11 @@
 services:
+  ollama:
+    image: ollama/ollama:latest
+    profiles: [ai]
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
   postgres:
     image: postgres:17-alpine
     container_name: studymate-postgres
@@ -19,4 +26,5 @@ services:
       retries: 10
 
 volumes:
+  ollama-models:
   postgres-data:

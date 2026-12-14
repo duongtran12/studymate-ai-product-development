@@ -1,6 +1,12 @@
 name: StudyMate CI
 
 on:
+  workflow_dispatch:
+    inputs:
+      live_quiz:
+        description: Test document Quiz generation with a real local model
+        type: boolean
+        default: false
   push:
   pull_request:
 
@@ -129,6 +135,17 @@ jobs:
         run: pnpm --dir frontend install --frozen-lockfile
       - name: Install Chromium
         run: pnpm --dir frontend exec playwright install --with-deps chromium
+      - name: Prepare local model for live Quiz
+        if: inputs.live_quiz
+        run: |
+          cp .env.example .env
+          docker compose --profile ai up -d ollama
+          for attempt in {1..30}; do curl -fsS http://localhost:11434/api/tags && break; sleep 2; done
+          docker compose exec -T ollama ollama pull qwen2.5:7b > model-pull.log 2>&1
+          echo "STUDYMATE_AI_ENABLED=true" >> "$GITHUB_ENV"
+          echo "STUDYMATE_AI_BASE_URL=http://127.0.0.1:11434/v1" >> "$GITHUB_ENV"
+          echo "STUDYMATE_AI_MODEL=qwen2.5:7b" >> "$GITHUB_ENV"
+          echo "STUDYMATE_AI_API_KEY=ollama-local" >> "$GITHUB_ENV"
       - name: Start backend and wait for HTTP
         run: |
           mvn --version
@@ -146,8 +163,15 @@ jobs:
           cat backend.log
           exit 1
       - name: Run browser learning journey
+        if: ${{ !inputs.live_quiz }}
         run: pnpm --dir frontend e2e
+      - name: Generate and save a Quiz with the local model
+        if: inputs.live_quiz
+        env:
+          STUDYMATE_LIVE_QUIZ: '1'
+        run: pnpm --dir frontend e2e --grep "live document Quiz"
       - name: Measure synthetic browser response times
+        if: ${{ !inputs.live_quiz }}
         env:
           STUDYMATE_BENCHMARK: '1'
         run: pnpm --dir frontend e2e

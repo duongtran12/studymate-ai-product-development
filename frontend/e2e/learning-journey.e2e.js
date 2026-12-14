@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const demoDocument = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../docs/demo/studymate-demo-unit-testing.docx");
 const documentName = "studymate-demo-unit-testing.docx";
 
-test("learner can register, study a document and finish a mixed two-question quiz", async ({ page }) => {
+async function prepareCourseWithDocument(page) {
   await page.goto("/");
   await expect(page).toHaveURL(/\/login$/);
   await page.getByRole("link", { name: "Tạo tài khoản" }).click();
@@ -30,6 +30,28 @@ test("learner can register, study a document and finish a mixed two-question qui
   await expect(documentRow.getByText("Sẵn sàng")).toBeVisible();
   await documentRow.getByRole("button", { name: "Xem nội dung" }).click();
   await expect(documentRow.getByText(/StudyMate đã trích xuất/)).toBeVisible();
+  return navigation;
+}
+
+test("live document Quiz generates a sourced draft and saves it", async ({ page }) => {
+  test.skip(process.env.STUDYMATE_LIVE_QUIZ !== "1", "Requires a running model");
+  test.setTimeout(360_000);
+  const navigation = await prepareCourseWithDocument(page);
+  await navigation.getByRole("link", { name: "Quiz" }).click();
+  await page.getByLabel("Số câu").selectOption("1");
+  await page.getByRole("checkbox", { name: documentName }).check();
+  const response = page.waitForResponse(r => r.url().endsWith("/quizzes/generate") && r.request().method() === "POST", { timeout: 300_000 });
+  await page.getByRole("button", { name: "Tạo quiz từ tài liệu" }).click();
+  expect((await response).status()).toBe(200);
+  await expect(page.locator(".ai-source-quote")).toContainText(/Tài liệu #\d+/);
+  await page.getByRole("button", { name: "Lưu Quiz" }).click();
+  await expect(page.getByRole("heading", { name: "Ôn tập tự động" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("radio")).toHaveCount(4);
+});
+
+test("learner can register, study a document and finish a mixed two-question quiz", async ({ page }) => {
+  const navigation = await prepareCourseWithDocument(page);
 
   await navigation.getByRole("link", { name: "Phiên học" }).click();
   await page.getByRole("checkbox", { name: new RegExp(documentName) }).check();
