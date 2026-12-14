@@ -77,6 +77,7 @@ test("synthetic browser response-time benchmark", async ({ page, browser }) => {
   await page.getByLabel("Tên môn học").fill("Synthetic evaluation course");
   await page.getByLabel("Mã môn học").fill("BENCH101");
   await page.getByRole("button", { name: "Thêm môn học" }).click();
+  await expect(page.getByRole("heading", { name: "Synthetic evaluation course" })).toBeVisible();
   await navigation.getByRole("link", { name: "Tài liệu" }).click();
   for (const name of [...new Set(cases.map(([document]) => document))]) {
     await expect(page.locator("#document-upload")).toBeEnabled();

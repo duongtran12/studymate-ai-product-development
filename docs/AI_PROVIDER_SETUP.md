@@ -2,6 +2,8 @@
 
 ## Chạy Quiz bằng mô hình cục bộ trên Windows
 
+Nếu đã chạy StudyMate trước đó, dừng backend cũ, mở Docker Desktop rồi chạy `powershell -File .\scripts\start-ai-demo.ps1` ở thư mục gốc. Lệnh này tải mô hình và khởi động backend với cấu hình PostgreSQL trong `.env`. Giữ frontend chạy như bình thường.
+
 Mở Docker Desktop. Từ thư mục gốc của dự án, chạy các lệnh sau trong PowerShell. Lần đầu Docker tải mô hình Qwen 2.5 7B, cần khoảng 5 GB dung lượng cho trọng số và đủ bộ nhớ để chạy suy luận.
 
 ```powershell
