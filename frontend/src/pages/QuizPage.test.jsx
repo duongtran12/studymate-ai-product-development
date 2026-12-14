@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import QuizPage from "./QuizPage";
@@ -107,6 +107,37 @@ describe("QuizPage regression states", () => {
     fireEvent.click(submit);
     await waitFor(() => expect(submitQuizAttempt).toHaveBeenCalledWith(11, [{ questionId: 1, answerText: "Một khái niệm" }]));
     expect(await screen.findByText("Đúng rồi")).toBeTruthy();
+  });
+
+  it("creates a multi-question manual quiz even when the course already has one", async () => {
+    getCourseQuizzes.mockResolvedValue([{ id: 11, title: "Quiz cũ", questions: [{ id: 1, questionType: "MULTIPLE_CHOICE", questionText: "Câu cũ?", options: ["A", "B"], answerText: "A" }] }]);
+    createQuiz.mockResolvedValue({ id: 12, title: "Ôn tập hai câu", questions: [
+      { id: 2, questionType: "MULTIPLE_CHOICE", questionText: "Unit Test là gì?", options: ["Kiểm thử đơn vị", "Kiểm thử hệ thống"] },
+      { id: 3, questionType: "SHORT_ANSWER", questionText: "Ba bước kiểm thử?", options: [] },
+    ] });
+    renderQuiz(<QuizPage />);
+    await screen.findByRole("heading", { name: "Quiz cũ" });
+    fireEvent.click(screen.getByRole("button", { name: "Tạo quiz thủ công" }));
+    fireEvent.change(screen.getByLabelText("Tên bộ quiz"), { target: { value: "Ôn tập hai câu" } });
+    const first = within(screen.getByRole("group", { name: "Câu 1" }));
+    fireEvent.change(first.getByLabelText("Câu hỏi"), { target: { value: "Unit Test là gì?" } });
+    fireEvent.change(first.getByLabelText("Các lựa chọn (mỗi dòng một lựa chọn)"), { target: { value: "Kiểm thử đơn vị\nKiểm thử hệ thống" } });
+    fireEvent.change(first.getByLabelText("Đáp án đúng"), { target: { value: "Kiểm thử đơn vị" } });
+    fireEvent.click(screen.getByRole("button", { name: "+ Thêm câu hỏi" }));
+    fireEvent.click(screen.getByRole("button", { name: "Xóa câu 2" }));
+    expect(screen.queryByRole("group", { name: "Câu 2" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "+ Thêm câu hỏi" }));
+    const second = within(screen.getByRole("group", { name: "Câu 2" }));
+    fireEvent.change(second.getByLabelText("Loại câu hỏi"), { target: { value: "SHORT_ANSWER" } });
+    fireEvent.change(second.getByLabelText("Câu hỏi"), { target: { value: "Ba bước kiểm thử?" } });
+    fireEvent.change(second.getByLabelText("Đáp án đúng"), { target: { value: "Arrange Act Assert" } });
+    fireEvent.click(screen.getByRole("button", { name: "Tạo quiz", exact: true }));
+    await waitFor(() => expect(createQuiz).toHaveBeenCalledOnce());
+    expect(createQuiz).toHaveBeenCalledWith("7", { title: "Ôn tập hai câu", documentIds: [], questions: [
+      { questionType: "MULTIPLE_CHOICE", questionText: "Unit Test là gì?", options: ["Kiểm thử đơn vị", "Kiểm thử hệ thống"], answerText: "Kiểm thử đơn vị", explanation: "" },
+      { questionType: "SHORT_ANSWER", questionText: "Ba bước kiểm thử?", options: [], answerText: "Arrange Act Assert", explanation: "" },
+    ] });
+    expect(await screen.findByRole("heading", { name: "Ôn tập hai câu" })).toBeTruthy();
   });
 
   it("shows the AI source quote before saving and retains it in the explanation", async () => {

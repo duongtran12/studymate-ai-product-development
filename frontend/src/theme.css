@@ -59,12 +59,17 @@ h2, h3 { color: #263b42; font-weight: 700; letter-spacing: -.025em; }
 .course-create-form, .course-card, .context-panel, .quiz-card, .quiz-history, .learning-goals, .profile-card, .ai-quiz-preview { border-radius: 14px; }
 .course-create-form { max-width: 720px; padding: clamp(20px, 3vw, 30px); }
 .course-editor { gap: 7px; }
+.quiz-creation-tools { max-width: 720px; margin: 26px 0; }
+.quiz-editor-question { display: grid; gap: 8px; margin: 18px 0 4px; padding: 18px; border: 1px solid #d9e4de; border-radius: 12px; background: #f8fbf9; }
+.quiz-editor-question legend { padding: 0 6px; color: #264f50; font-weight: 750; }
+.quiz-remove-question { justify-self: end; }
+.quiz-add-question { justify-self: start; margin: 10px 0 18px; }
 .course-editor label:not(:first-child) { margin-top: 12px; }
 .course-editor label, .course-filter, .chat-form label, .context-control, .profile-card label { color: #42545b; font-size: .88rem; font-weight: 650; }
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select { border: 1px solid #d0dad7; border-radius: 9px; color: var(--ink); min-height: 44px; max-width: 100%; }
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus, textarea:focus, select:focus { border-color: #568c8e; box-shadow: 0 0 0 3px #88b8af40; outline: 0; }
 input:disabled, select:disabled, textarea:disabled { opacity: .7; }
-.course-editor input, .course-editor textarea, .course-filter select, .context-panel select,
+.course-editor input, .course-editor textarea, .course-editor select, .course-filter select, .context-panel select,
 .chat-form textarea, .auth-form input, .profile-card input, .library-search input,
 .library-search select, .quiz-search input, .goal-form input, .goal-form select,
 .ai-quiz-options select, .ai-quiz-preview input, .ai-quiz-preview textarea { background: #fff; padding: 10px 12px; width: 100%; }

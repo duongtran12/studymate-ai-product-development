@@ -17,6 +17,11 @@ function normalizedText(value) {
   return String(value ?? "").trim().replace(/\s+/g, " ").toLocaleLowerCase("vi-VN");
 }
 
+let nextManualQuestionId = 0;
+function newManualQuestion() {
+  return { clientId: ++nextManualQuestionId, questionType: "MULTIPLE_CHOICE", questionText: "", options: "", answerText: "", explanation: "" };
+}
+
 export default function QuizPage({ quiz, loading = false, error = "", onRetry }) {
   const suppliedQuiz = asPrototype(quiz);
   const [searchParams] = useSearchParams();
@@ -34,7 +39,7 @@ export default function QuizPage({ quiz, loading = false, error = "", onRetry })
 	const [generatedDraft, setGeneratedDraft] = useState(null);
 	const [aiStatus, setAiStatus] = useState(null);
   const [showCreator, setShowCreator] = useState(false);
-  const [draft, setDraft] = useState({ title: "", questionType: "MULTIPLE_CHOICE", questionText: "", options: "", answerText: "", explanation: "" });
+  const [draft, setDraft] = useState(() => ({ title: "", questions: [newManualQuestion()] }));
   const [creatorError, setCreatorError] = useState("");
   const [sourceDocumentIds, setSourceDocumentIds] = useState([]);
   const { data: courses, loading: loadingCourses, error: coursesError, run: loadCourses, retry: retryCourses, cancel: cancelCourses } = useAsyncRequest(getCourses, { initialData: [], initialLoading: !suppliedQuiz });
@@ -99,21 +104,44 @@ export default function QuizPage({ quiz, loading = false, error = "", onRetry })
 
   function resetAttempt() { setAnswers({}); setAttempt(null); setSubmitError(""); }
   function chooseAnswer(questionId, option) { setAnswers((current) => ({ ...current, [questionId]: option })); setAttempt(null); }
+  function selectCourse(value) {
+    setCourseId(value);
+    setSourceDocumentIds([]);
+    setGeneratedDraft(null);
+    setShowCreator(false);
+    setCreatorError("");
+    resetAttempt();
+  }
   function updateDraft(field, value) { setDraft((current) => ({ ...current, [field]: value })); }
+  function updateDraftQuestion(index, field, value) {
+    setDraft((current) => ({ ...current, questions: current.questions.map((question, position) => position === index ? { ...question, [field]: value } : question) }));
+  }
+  function addDraftQuestion() { setDraft((current) => ({ ...current, questions: [...current.questions, newManualQuestion()] })); }
+  function removeDraftQuestion(index) {
+    setDraft((current) => ({ ...current, questions: current.questions.length > 1 ? current.questions.filter((_, position) => position !== index) : current.questions }));
+  }
   async function createManualQuiz(event) {
     event.preventDefault();
-    const options = draft.options.split("\n").map((option) => option.trim()).filter(Boolean);
-    if (draft.questionType === "MULTIPLE_CHOICE" && (options.length < 2 || !options.includes(draft.answerText.trim()))) {
-      setCreatorError("Cần ít nhất hai đáp án và đáp án đúng phải nằm trong danh sách.");
+    const preparedQuestions = draft.questions.map((question) => ({
+      questionType: question.questionType,
+      questionText: question.questionText.trim(),
+      options: question.questionType === "SHORT_ANSWER" ? [] : question.options.split("\n").map((option) => option.trim()).filter(Boolean),
+      answerText: question.answerText.trim(),
+      explanation: question.explanation.trim(),
+    }));
+    const invalidIndex = preparedQuestions.findIndex((question) => !question.questionText || !question.answerText
+      || question.questionType === "MULTIPLE_CHOICE" && (question.options.length < 2 || !question.options.includes(question.answerText)));
+    if (invalidIndex !== -1) {
+      setCreatorError(`Câu ${invalidIndex + 1}: nhập câu hỏi, đáp án đúng và ít nhất hai lựa chọn nếu là trắc nghiệm.`);
       return;
     }
     setSubmitting(true);
     setCreatorError("");
     try {
-      const created = await createQuiz(courseId, { title: draft.title, questions: [{ questionType: draft.questionType, questionText: draft.questionText, options: draft.questionType === "SHORT_ANSWER" ? [] : options, answerText: draft.answerText, explanation: draft.explanation }], documentIds: sourceDocumentIds });
+      const created = await createQuiz(courseId, { title: draft.title.trim(), questions: preparedQuestions, documentIds: sourceDocumentIds });
       setQuizzes((current) => [created, ...current]);
       setQuizId(String(created.id));
-      setDraft({ title: "", questionType: "MULTIPLE_CHOICE", questionText: "", options: "", answerText: "", explanation: "" });
+      setDraft({ title: "", questions: [newManualQuestion()] });
       setSourceDocumentIds([]);
       setShowCreator(false);
     } catch (requestFailure) { setCreatorError(getUserErrorMessage(requestFailure)); }
@@ -186,7 +214,16 @@ export default function QuizPage({ quiz, loading = false, error = "", onRetry })
   if (quiz && !suppliedQuiz) return <section className="page-section"><p className="eyebrow">Ôn tập từ tài liệu</p><h1>Quiz môn học</h1><EmptyState title="Chưa có quiz" description="Dữ liệu bộ câu hỏi không hợp lệ hoặc chưa có lựa chọn để làm bài." /></section>;
   if (busy) return <section className="page-section"><LoadingState message="Đang chuẩn bị quiz…" /></section>;
   if (!suppliedQuiz && courses.length === 0) return <section className="page-section"><EmptyState title="Chưa có môn học" description="Hãy tạo một môn học trước khi làm quiz." /></section>;
-  if (!activeQuiz || questions.length === 0) return <section className="page-section"><p className="eyebrow">Ôn tập từ tài liệu</p><h1>Quiz môn học</h1>{!suppliedQuiz && <CoursePicker courses={courses} value={courseId} onChange={(value) => { setCourseId(value); setSourceDocumentIds([]); setGeneratedDraft(null); resetAttempt(); }} />}{generatedDraft ? <AiQuizPreview draft={generatedDraft} busy={submitting} error={generationError} onCancel={() => setGeneratedDraft(null)} onOptionChange={updateGeneratedOption} onQuestionChange={updateGeneratedQuestion} onSave={saveGeneratedDraft} /> : <><EmptyState title="Chưa có quiz" description="Tạo bộ câu hỏi cho môn học này để bắt đầu ôn tập." />{!suppliedQuiz && <><AiQuizGenerator aiStatus={aiStatus} documents={documents} documentsLoading={loadingDocuments} error={generationError} generating={generating} options={generationOptions} selectedDocumentIds={sourceDocumentIds} onGenerate={createAiQuiz} onOptionsChange={(field, value) => setGenerationOptions((current) => ({ ...current, [field]: field === "questionCount" ? Number(value) : value }))} onDocumentToggle={(documentId) => setSourceDocumentIds((current) => current.includes(documentId) ? current.filter((id) => id !== documentId) : [...current, documentId])} /><button className="primary-button" type="button" onClick={() => { setShowCreator((current) => !current); setCreatorError(""); }}>{showCreator ? "Đóng biểu mẫu" : "Tạo quiz thủ công"}</button>{showCreator && <QuizCreator draft={draft} disabled={submitting} error={creatorError} documents={documents} documentsLoading={loadingDocuments} selectedDocumentIds={sourceDocumentIds} onDocumentToggle={(documentId) => setSourceDocumentIds((current) => current.includes(documentId) ? current.filter((id) => id !== documentId) : [...current, documentId])} onChange={updateDraft} onSubmit={createManualQuiz} />}</>}</>}</section>;
+  const toggleSourceDocument = (documentId) => setSourceDocumentIds((current) => current.includes(documentId)
+    ? current.filter((id) => id !== documentId) : [...current, documentId]);
+  const creationTools = !suppliedQuiz && <div className="quiz-creation-tools">
+    {generatedDraft ? <AiQuizPreview draft={generatedDraft} busy={submitting} error={generationError} onCancel={() => setGeneratedDraft(null)} onOptionChange={updateGeneratedOption} onQuestionChange={updateGeneratedQuestion} onSave={saveGeneratedDraft} /> : <>
+      <button className="primary-button" type="button" onClick={() => { setShowCreator((current) => !current); setCreatorError(""); }}>{showCreator ? "Đóng biểu mẫu" : "Tạo quiz thủ công"}</button>
+      {showCreator && <QuizCreator draft={draft} disabled={submitting} error={creatorError} documents={documents} documentsLoading={loadingDocuments} selectedDocumentIds={sourceDocumentIds} onDocumentToggle={toggleSourceDocument} onChange={updateDraft} onQuestionChange={updateDraftQuestion} onAddQuestion={addDraftQuestion} onRemoveQuestion={removeDraftQuestion} onSubmit={createManualQuiz} />}
+      {!showCreator && <AiQuizGenerator aiStatus={aiStatus} documents={documents} documentsLoading={loadingDocuments} error={generationError} generating={generating} options={generationOptions} selectedDocumentIds={sourceDocumentIds} onGenerate={createAiQuiz} onOptionsChange={(field, value) => setGenerationOptions((current) => ({ ...current, [field]: field === "questionCount" ? Number(value) : value }))} onDocumentToggle={toggleSourceDocument} />}
+    </>}
+  </div>;
+  if (!activeQuiz || questions.length === 0) return <section className="page-section"><p className="eyebrow">Ôn tập từ tài liệu</p><h1>Quiz môn học</h1>{!suppliedQuiz && <CoursePicker courses={courses} value={courseId} onChange={selectCourse} />}<EmptyState title="Chưa có quiz" description="Tạo bộ câu hỏi cho môn học này để bắt đầu ôn tập." />{creationTools}</section>;
 
   const complete = questions.every((question) => answers[question.id]?.trim());
   return <section className="page-section" aria-labelledby="quiz-title">
@@ -194,9 +231,10 @@ export default function QuizPage({ quiz, loading = false, error = "", onRetry })
     <h1 id="quiz-title">{activeQuiz.title}</h1>
     <p className="page-intro">Chọn đáp án hoặc viết câu trả lời, sau đó nộp bài để xem kết quả.</p>
     {!suppliedQuiz && <>
-      <CoursePicker courses={courses} value={courseId} onChange={(value) => { setCourseId(value); resetAttempt(); }} />
+      <CoursePicker courses={courses} value={courseId} onChange={selectCourse} />
       {quizzes.length > 1 && <><label className="quiz-search"><span>Tìm bộ Quiz</span><input value={quizSearch} onChange={(event) => setQuizSearch(event.target.value)} placeholder="Nhập tiêu đề Quiz" /></label>{filteredQuizzes.length === 0 ? <p className="activity-message">Không tìm thấy bộ Quiz phù hợp.</p> : <label className="course-filter"><span>Chọn bộ quiz</span><select value={quizId} onChange={(event) => { setQuizId(event.target.value); resetAttempt(); }}>{filteredQuizzes.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>}</>}
     </>}
+    {creationTools}
     <div className="quiz-context"><strong>{suppliedQuiz ? "Nguồn đã chọn:" : "Bộ câu hỏi:"}</strong> {activeQuiz.source ?? `${questions.length} câu hỏi`}{!suppliedQuiz && activeQuiz.documentIds?.length > 0 && ` · ${activeQuiz.documentIds.length} tài liệu nguồn`}</div>
     {!suppliedQuiz && sourceDocuments.length > 0 && <ul className="quiz-source-list" aria-label="Tài liệu nguồn của Quiz">{sourceDocuments.map((document) => <li key={document.id}>⌁ {document.fileName}</li>)}</ul>}
     <article className="quiz-card">
@@ -218,17 +256,22 @@ function CoursePicker({ courses, value, onChange }) {
   return <label className="course-filter"><span>Chọn môn học</span><select value={value} onChange={(event) => onChange(event.target.value)}>{courses.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}</select></label>;
 }
 
-function QuizCreator({ draft, disabled, error, documents, documentsLoading, selectedDocumentIds, onDocumentToggle, onChange, onSubmit }) {
+function QuizCreator({ draft, disabled, error, documents, documentsLoading, selectedDocumentIds, onDocumentToggle, onChange, onQuestionChange, onAddQuestion, onRemoveQuestion, onSubmit }) {
   return <form className="course-create-form course-editor" onSubmit={onSubmit}>
     <h2>Tạo quiz thủ công</h2>
     {error && <p className="form-error" role="alert">{error}</p>}
     <label>Tên bộ quiz<input required value={draft.title} onChange={(event) => onChange("title", event.target.value)} placeholder="Ví dụ: Ôn tập chương 1" /></label>
-    <label>Loại câu hỏi<select value={draft.questionType} onChange={(event) => onChange("questionType", event.target.value)}><option value="MULTIPLE_CHOICE">Trắc nghiệm</option><option value="SHORT_ANSWER">Trả lời ngắn</option></select></label>
-    <label>Câu hỏi<input required value={draft.questionText} onChange={(event) => onChange("questionText", event.target.value)} placeholder="Nhập câu hỏi" /></label>
-    {draft.questionType === "MULTIPLE_CHOICE" && <label>Các lựa chọn (mỗi dòng một lựa chọn)<textarea required value={draft.options} onChange={(event) => onChange("options", event.target.value)} placeholder={"Lựa chọn A\nLựa chọn B"} rows="4" /></label>}
-    <label>Đáp án đúng<input required value={draft.answerText} onChange={(event) => onChange("answerText", event.target.value)} placeholder={draft.questionType === "SHORT_ANSWER" ? "Câu trả lời mẫu để so sánh chính xác" : "Phải trùng với một lựa chọn ở trên"} /></label>
-    {draft.questionType === "SHORT_ANSWER" && <p className="form-hint">Hệ thống so sánh văn bản sau khi bỏ khoảng trắng hai đầu và không phân biệt chữ hoa, chữ thường. Hãy viết đáp án mẫu ngắn, rõ ràng.</p>}
-    <label>Giải thích (không bắt buộc)<textarea value={draft.explanation} onChange={(event) => onChange("explanation", event.target.value)} rows="3" /></label>
+    {draft.questions.map((question, index) => <fieldset className="quiz-editor-question" key={question.clientId}>
+      <legend>Câu {index + 1}</legend>
+      {draft.questions.length > 1 && <button className="text-button danger quiz-remove-question" type="button" disabled={disabled} onClick={() => onRemoveQuestion(index)}>Xóa câu {index + 1}</button>}
+      <label>Loại câu hỏi<select value={question.questionType} onChange={(event) => onQuestionChange(index, "questionType", event.target.value)}><option value="MULTIPLE_CHOICE">Trắc nghiệm</option><option value="SHORT_ANSWER">Trả lời ngắn</option></select></label>
+      <label>Câu hỏi<input required value={question.questionText} onChange={(event) => onQuestionChange(index, "questionText", event.target.value)} placeholder="Nhập câu hỏi" /></label>
+      {question.questionType === "MULTIPLE_CHOICE" && <label>Các lựa chọn (mỗi dòng một lựa chọn)<textarea required value={question.options} onChange={(event) => onQuestionChange(index, "options", event.target.value)} placeholder={"Lựa chọn A\nLựa chọn B"} rows="4" /></label>}
+      <label>Đáp án đúng<input required value={question.answerText} onChange={(event) => onQuestionChange(index, "answerText", event.target.value)} placeholder={question.questionType === "SHORT_ANSWER" ? "Câu trả lời mẫu để so sánh chính xác" : "Phải trùng với một lựa chọn ở trên"} /></label>
+      {question.questionType === "SHORT_ANSWER" && <p className="form-hint">Hệ thống so sánh văn bản sau khi bỏ khoảng trắng hai đầu và không phân biệt chữ hoa, chữ thường. Hãy viết đáp án mẫu ngắn, rõ ràng.</p>}
+      <label>Giải thích (không bắt buộc)<textarea value={question.explanation} onChange={(event) => onQuestionChange(index, "explanation", event.target.value)} rows="3" /></label>
+    </fieldset>)}
+    <button className="secondary-button quiz-add-question" type="button" disabled={disabled} onClick={onAddQuestion}>+ Thêm câu hỏi</button>
     <fieldset className="quiz-source-picker"><legend>Tài liệu nguồn (không bắt buộc)</legend>{documentsLoading && <span>Đang tải tài liệu…</span>}{!documentsLoading && documents.length === 0 && <span>Môn học này chưa có tài liệu.</span>}{documents.map((document) => <label className={document.processingStatus !== "READY" ? "source-document-unavailable" : ""} key={document.id}><input type="checkbox" checked={selectedDocumentIds.includes(document.id)} disabled={document.processingStatus !== "READY"} onChange={() => onDocumentToggle(document.id)} />{document.fileName}{document.processingStatus !== "READY" && <small> · Chưa sẵn sàng</small>}</label>)}</fieldset>
     <button className="primary-button" disabled={disabled} type="submit">{disabled ? "Đang tạo…" : "Tạo quiz"}</button>
   </form>;

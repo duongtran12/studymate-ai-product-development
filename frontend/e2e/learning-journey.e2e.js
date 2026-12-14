@@ -48,12 +48,18 @@ test("learner can register, study a document and finish a short-answer quiz", as
   await creator.getByLabel("Loại câu hỏi").selectOption("SHORT_ANSWER");
   await creator.getByLabel("Câu hỏi", { exact: true }).fill("Unit Test gồm ba bước nào?");
   await creator.getByLabel("Đáp án đúng").fill("Arrange Act Assert");
+  await creator.getByRole("button", { name: "+ Thêm câu hỏi" }).click();
+  const secondQuestion = creator.getByRole("group", { name: "Câu 2" });
+  await secondQuestion.getByLabel("Câu hỏi").fill("Unit Test kiểm tra gì?");
+  await secondQuestion.getByLabel("Các lựa chọn (mỗi dòng một lựa chọn)").fill("Một phần nhỏ của chương trình\nToàn bộ hệ thống");
+  await secondQuestion.getByLabel("Đáp án đúng").fill("Một phần nhỏ của chương trình");
   await creator.getByRole("checkbox", { name: documentName }).check();
   await creator.getByRole("button", { name: "Tạo quiz", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Ôn tập kiểm thử" })).toBeVisible();
   await page.getByLabel("Câu trả lời ngắn").fill("Arrange Act Assert");
+  await page.getByRole("radio", { name: "Một phần nhỏ của chương trình" }).check();
   await page.getByRole("button", { name: "Nộp câu trả lời" }).click();
-  await expect(page.getByText("Đúng rồi")).toBeVisible();
+  await expect(page.getByText("Đúng rồi")).toHaveCount(2);
   await expect(page.getByText(/đạt 100%/)).toBeVisible();
   await page.screenshot({ path: "test-results/browser-quiz-success.png", fullPage: true });
 
